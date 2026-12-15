@@ -39,6 +39,7 @@ Check `docs/Lessons.md` before touching anything it mentions (fonts, tests setup
   - Validation lives once in `src/utils/contactValidation.ts`, shared by the form and the server; site facts the server needs (URL, email, socials) are in `src/data/site.ts`, which must stay free of React/icon imports.
 - Testing: Vitest 5 (jsdom) + `@testing-library/react` + `@testing-library/jest-dom` 7. The setup file is `src/test/setup.ts`; it imports `@testing-library/jest-dom/vitest`, which is jest-dom 7's Vitest entry, and stubs `IntersectionObserver`. `globals: true`, so `test`/`expect`/`describe` need no imports. The matcher types come from `"types": [..., "@testing-library/jest-dom"]` in `tsconfig.json`.
 - Linting: flat-config ESLint 10 using core `defineConfig`/`globalIgnores` from `eslint/config`. **Not** `tseslint.config()`, which is deprecated. `typescript-eslint` recommended + `eslint-plugin-react-hooks`, deliberately limited to `rules-of-hooks` (error) and `exhaustive-deps` (warn) rather than the v7 `recommended` preset. That preset adds React-Compiler rules (`react-hooks/refs`, `react-hooks/set-state-in-effect`) that flag two intentional patterns: section refs passed as props from `App.tsx`, and the module-level scroll-direction singleton in `AnimatedSection.tsx`. Revisit those two spots before "upgrading" the preset.
+- **Vercel Web Analytics** (Dec 2026): `<Analytics />` from `@vercel/analytics/react`, rendered once at the end of `App.tsx`. Cookieless page views; it only reports from the deployed site, and only once Analytics is enabled in the Vercel project's dashboard.
 - Removed as unused CRA leftovers: `web-vitals` (`reportWebVitals()` was called with no callback) and `@testing-library/user-event` (never imported). Re-add `user-event@14` if you write form-interaction tests.
 - Dependency status as of 2026-10-28: every package is at its latest version (except TS, see above), and a clean install prints no deprecation warnings. On 2026-12-14, `npm audit fix` cleared new cross-spawn/minimatch advisories in the lint tooling (lockfile only; see `docs/Sources.md`). `npm audit` reports 0 vulnerabilities.
 - `package.json` has `"allowScripts": { "fsevents": false }` (npm 11's install-script approvals). fsevents, Vite's macOS file watcher, ships a prebuilt `fsevents.node`, so its implicit `node-gyp rebuild` never needs to run. The deny entry just silences npm's "install scripts not yet covered" warning.
@@ -65,7 +66,7 @@ The root holds only files that tools require there: `index.html` (Vite entry, lo
 ```
 src/
   main.tsx                   entry: createRoot + StrictMode, imports styles/tokens.css + styles/global.css
-  App.tsx                    composition only: section refs, scroll spy, mobile-menu open state, layout
+  App.tsx                    composition only: section refs, scroll spy, mobile-menu open state, layout, <Analytics />
   vite-env.d.ts              vite/client ambient types (image imports, import.meta.env)
 
   types/index.ts             Concert, BandMember, ContactFormData, SectionKey
@@ -74,7 +75,7 @@ src/
                               soonest first, evaluated at page load). Old entries stay as a record.
     bandMembers.ts           roster + member photo imports
     socials.ts               Instagram / TikTok / Linktree — single source for every social link on the site
-    featuredVideos.ts        share links of the two videos on the desktop landing (swap by pasting a new link)
+    clips.ts                 "Latest clips" cards on the desktop landing: video link, title, cover (in assets/images/clips/)
     contact.ts               CONTACT_EMAIL + contactMethods (email, Instagram; no phone number, by the band's request)
     navigation.ts            NAV_ITEMS (shared by Navbar + MobileMenu)
   hooks/
@@ -89,7 +90,6 @@ src/
     formatPhone.ts (+ .test)     "(404) 555-1234" input masking, phoneDigits()
     concertDates.ts (+ .test)    parseConcertDate, isUpcoming, formatConcertDate → { monthDay: 'NOV 13', year }
     scramble.ts (+ .test)        scrambleFrame(): one frame of the label "decode" effect
-    socialEmbeds.ts (+ .test)    Instagram/TikTok share link → embed address (instagramEmbedUrl, tiktokPlayerUrl)
   styles/
     tokens.css               :root design tokens: vermilion palette, fonts, type scale (--fs-*), spacing (--sp-*),
                               chamfer/bracket sizes, motion (--ease*, --dur-*, --stagger), --nav-h, --gutter …
@@ -146,10 +146,10 @@ src/
                               home-hero-portrait.webp (all 5 fit the width), slid up by --home-photo-shift (5svh, 7.5svh on tall
                               phones) so the faces sit between the tagline and the next-show card. The logo is decorative (alt=""), so a
                               visually hidden <h1> (.sr-only in global.css) carries the page title.
-                              Socials (requirement HOME-4): SocialVideos.tsx puts the latest Instagram reel and TikTok, from
-                              data/featuredVideos.ts (share links; utils/socialEmbeds.ts turns them into embed addresses),
-                              either side of the logo at ≥1200×620 (VIDEOS_QUERY, mirrored in Home.css), loaded 1.5 s after the
-                              page's load event; smaller screens get SocialLinks icon buttons under the tagline instead.
+                              Desktop (≥1024×620, SPLIT_QUERY; requirement HOME-4) switches to a split layout via the
+                              .home-section--split class: logo column left, photo box right, LatestClips.tsx strip along the bottom
+                              (cards from data/clips.ts link out to the videos; no embeds). Phones/tablets keep the centred layout
+                              with SocialLinks icon buttons under the tagline.
     Shows/                   Shows (bracketed tour board with mono header/footer strips), ConcertRow (DateBadge ·
                               city/venue · tickets or a chamfered tag), ShowsEmptyState
     About/                   About (story panel + members over the generated planet, slow "approach" zoom), MemberCarousel (3×2 grid on desktop; centered circular carousel
@@ -171,6 +171,7 @@ src/
                               generated by docs/tools/about-planet.html from band-members.jpg, which is kept only as
                               that source — re-render, then run optimize-images), shows-bg.webp + shows-bg-portrait.webp
                               (Shows bg — the band's favorite; keep it)
+    clips/                   covers for the desktop "Latest clips" cards (data/clips.ts); a frame of each video, WebP
     band/                    one photo per member: 4:5, 640×800 WebP, 19–79 KB. Crop new photos the same way, then run
                               optimize-images. Lowercase extensions (TS's ambient module declarations are case-sensitive)
 
@@ -216,6 +217,6 @@ public/                      served verbatim at the site root: favicon.png, appl
 
 - **Security (handled 2026-08-27, verify it stayed fixed):** `src/token.txt` used to contain what looked like a live GitHub personal access token, committed to git history. It's been deleted and `.gitignore`d. The token itself still needs revoking on GitHub (Settings → Developer settings → tokens) if that hasn't happened; deleting the file doesn't remove it from past commits.
 - **Image weight (2026-12-15, see requirement Q-8):** the phone landing downloads ~0.5 MB (was 1.8 MB). `index.html` preloads the Home photo (one per breakpoint) and logo, and paints the blurred placeholder before the script runs; keep those paths in step with the imports in `Home.tsx`. The desktop `shows-bg.webp` (~530 KB) is the heaviest file. `home-hero` (1448×1086) is soft on big screens; a ≥2400px replacement from the band would help.
-- Tests: App smoke tests (home heading + "See shows", full footer, landing IG/TikTok buttons); unit tests for `formatPhone`, `concertDates`, `scramble`, `socialEmbeds` and `contactValidation`; `SocialVideos` (desktop only, loads after the page); `Section` (photo loading priority, placeholder, fade-in); `MemberCarousel` loop copies + `utils/carousel`; the phone menu's logo; `useContactForm`; and the whole contact backend in `api/_tests/` (endpoint outcomes, spam rules, rate limits, Supabase/Resend/Gmail calls, cron + health). No coverage of scroll spy yet.
+- Tests: App smoke tests (home heading + "See shows", full footer, landing IG/TikTok buttons); unit tests for `formatPhone`, `concertDates`, `scramble` and `contactValidation`; `Home` (desktop split layout vs phones) and `LatestClips` (card links, profile links, no embeds); `Section` (photo loading priority, placeholder, fade-in); `MemberCarousel` loop copies + `utils/carousel`; the phone menu's logo; `useContactForm`; and the whole contact backend in `api/_tests/` (endpoint outcomes, spam rules, rate limits, Supabase/Resend/Gmail calls, cron + health). No coverage of scroll spy yet.
 - **Contact backend setup (band, outside the repo):** Gmail 2-Step Verification + app password; a Resend account on the band Gmail with a full-access key; a Supabase project with `supabase/migrations/*.sql` run once; the env vars above in Vercel; `HEALTH_CHECK_SECRET` in GitHub Actions secrets. Until the Vercel vars are set, the form answers with an error, so set them before merging and test on the PR preview.
 - No router: adding a second real page (press kit, blog) means pulling in `react-router` rather than extending the section pattern.

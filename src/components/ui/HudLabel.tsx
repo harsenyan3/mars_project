@@ -3,7 +3,7 @@ import { ScrambleText } from './ScrambleText';
 import './HudLabel.css';
 
 interface HudLabelProps {
-  as?: 'p' | 'h3' | 'h4' | 'span';
+  as?: 'p' | 'h2' | 'h3' | 'h4' | 'span';
   /** Plain string labels decode in when scrolled into view (set false to skip). */
   scramble?: boolean;
   tone?: 'red' | 'muted';

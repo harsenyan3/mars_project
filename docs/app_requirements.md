@@ -45,13 +45,11 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 - **HOME-1** The band photo fills the screen as a dimmed backdrop. The band logo (`logo-light.png`) sits **in front of it**, over the crowd near the top (~30% of the width on desktop, ~78% on phones), with one **"See shows"** button (scrolls to Shows) below the band's faces. A small Roboto Mono tagline ("Live band · Atlanta, GA", flanked by vermilion rules) sits under the logo, and a next-show readout (blinking light, "Next show · JAN 08 · Roswell, GA" from the soonest upcoming show, or "New dates soon" when none are booked) sits just above the button. They fill the space between logo and button without covering the faces. Social links per HOME-4. The page keeps a screen-reader-only "MARS Project" heading. Small Roboto Mono coordinates sit in the bottom corners on desktop.
 - **HOME-3** With a mouse or trackpad (not touch), Home is interactive: the photo dims further, a soft stage light follows the cursor and shows the photo bright and in full colour, and a HUD reticle (four corner brackets, faint full-screen crosshairs, a live `X 0000 · Y 0000` readout) trails the cursor and snaps around the "See shows" button on hover. The button drifts slightly against the cursor (parallax). The logo stays still (the band asked for that), but fades out while the cursor is over it so the stage light shows the crowd underneath, and fades back when it leaves. Touch devices keep the static Home and never download the spotlight's extra photo copy.
 - **HOME-2** All five members must be visible on phones too. Phones get a separate portrait photo (`home-hero-portrait.jpg`) with the faces between the logo and the button. A scroll hint arrow shows only on screens taller than 760px.
-- **HOME-4** Socials on the landing (Dec 2026):
-  - **Desktop** (at least 1200×620): the band's latest Instagram reel left of the logo and latest TikTok video right of it, each in a bracketed frame with an "Instagram // Latest reel" / "TikTok // Latest video" label above and an `@marsprojectatl ↗` link to the profile below. They're official embeds (Instagram's embed page, cropped to its header and video; TikTok's embed player, no autoplay). The two videos are links in `src/data/featuredVideos.ts`; swapping one means pasting the new share link there and redeploying.
-  - The embeds weigh 1–2 MB, so they load only on desktop and only after the page has finished loading (Q-8): the landing itself never waits for Instagram or TikTok.
-  - **Smaller screens** (phones, tablets, small laptops): two small chamfered logo buttons (Instagram, TikTok) under the tagline, linking to the profiles. No embeds.
-  - Known gap: on short phones (iPhone SE, or Safari with toolbars showing, ≤700px tall) the buttons overlap the tops of two members' heads.
-
-### Shows
+- **HOME-4** Desktop landing layout and socials (Dec 2026):
+  - **Desktop** (at least 1024×620; `SPLIT_QUERY` in `Home.tsx`): the logo, tagline, next-show readout and "See shows" button sit in a column on the left; the band photo fills the right ~64% from the top down to a **"Latest clips"** strip along the bottom of the screen (fading in from the left). The strip has a HUD label, a hairline, the `@marsprojectatl` handle with Instagram and TikTok icon links to the profiles, and one card per video: cover image, platform, short title and "Watch on Instagram / TikTok ↗", opening the video in a new tab. Everything fits one screen at every LAY-1 laptop size.
+  - The cards are plain links, not Instagram/TikTok players: TikTok's embed player showed a "Watch now" app prompt instead of the video, Instagram's embed carried a white header, and both weighed 1–2 MB. Videos, titles and covers live in `src/data/clips.ts`; covers in `src/assets/images/clips/` (a card without a cover shows the platform's logo on a dark grid).
+  - **Phones and tablets**: the centred layout (HOME-1/HOME-2) with two small chamfered logo buttons (Instagram, TikTok) under the tagline, linking to the profiles. No clips strip.
+  - Known gap: on short phones (iPhone SE, or Safari with toolbars showing, ≤700px tall) the logo buttons overlap the tops of two members' heads.
 - **SHOW-1** A conventional band tour-date list, styled after typical touring-band sites (see `Sources.md`). Each row shows:
   - **date**: red month and day, with the year and time underneath
   - **city**: large and uppercase
@@ -150,7 +148,6 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 - CMS or remote data for shows and roster
 - Merch store, mailing-list signup
 - A full music player (the planned Music section links out to streaming services; see §8)
-- Analytics (`web-vitals` was removed as an unused no-op)
 - Server-side anything
 
 ## 8. Planned: Music section (build after the original music drops)
