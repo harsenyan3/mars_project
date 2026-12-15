@@ -27,9 +27,9 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
   - a tablet (verified at 768×1024 and 1024×768)
   - an iPhone (verified at 390×844 and 430×932)
 
-  Content must fit without scrolling inside the section. The one exception is a Shows list that outgrows the screen, which scrolls inside its own area.
+  Content must fit without scrolling inside the section. The one exception is a Shows list that outgrows the screen: with a mouse or trackpad it scrolls inside its own area; on phones and touch tablets the section grows instead, so a fast flick always carries the whole page (LAY-3).
 - **LAY-2** On unusually short windows (e.g. 320×568, or a phone in landscape), sections may grow taller than the screen. They must never clip content.
-- **LAY-3** With a mouse or trackpad, scrolling snaps gently to sections (proximity, not mandatory); free scrolling still works. Phones and touch tablets (≤768px or a touch-only pointer) scroll completely freely, with no snapping (Dec 2026: the snap made scrolling feel bumpy there).
+- **LAY-3** With a mouse or trackpad, scrolling snaps gently to sections (proximity, not mandatory); free scrolling still works. Phones and touch tablets (≤768px or a touch-only pointer) scroll completely freely, with no snapping, and a fast flick glides on with momentum like any app, across every section (Dec 2026: the snap made scrolling feel bumpy and stopped every flick at the next section).
 - **LAY-4** No horizontal page scrolling at any width ≥ 320px.
 - **NAV-1** The top menu has **no solid background**, at any time: not on hover, not on scroll.
 - **NAV-2** Hovering a menu item underlines it. The current section's item is vermilion, framed by a bracket marker that slides between items as the section changes.
