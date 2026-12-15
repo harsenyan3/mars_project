@@ -45,3 +45,16 @@ test('the booking form asks for a name, organization or venue in its first field
   const first = screen.getByRole('textbox', { name: /your name, organization or venue/i });
   expect(first).toHaveAttribute('placeholder', 'Your Name/Org/Venue');
 });
+
+test('the landing has small Instagram and TikTok logo buttons under the tagline', () => {
+  const { container } = render(<App />);
+  const brand = within(container.querySelector('#home .home-brand') as HTMLElement);
+  const instagram = brand.getByRole('link', { name: /instagram/i });
+  const tiktok = brand.getByRole('link', { name: /tiktok/i });
+  expect(instagram).toHaveAttribute('href', 'https://instagram.com/marsprojectatl');
+  expect(tiktok).toHaveAttribute('href', 'https://tiktok.com/@marsprojectatl');
+  // Logo only: the platform name is the accessible label, not visible text
+  expect(instagram.textContent).toBe('');
+  expect(tiktok.textContent).toBe('');
+  expect(brand.queryByRole('link', { name: /all links/i })).toBeNull();
+});

@@ -73,7 +73,7 @@
   --dur-reveal: 750ms;
   --stagger: 70ms;
 
-  /* Layout: navbar, sections, footer and rail all align to this frame */
+  /* Layout: navbar, sections and footer all align to this frame */
   --nav-h: 80px;
   --gutter: 2rem;
   --content-max: 1200px;

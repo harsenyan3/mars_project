@@ -1,0 +1,131 @@
+/* ----- desktop landing: latest Instagram reel left of the logo, latest TikTok right of it -----
+   Shown at (min-width: 1200px) and (min-height: 620px), VIDEOS_QUERY in SocialVideos.tsx. */
+.home-video {
+  /* Panel width follows the screen's width and height so the panel always fits beside the logo */
+  --video-w: clamp(220px, min(19vw, (100svh - 320px) / 1.25), 300px);
+  /* Instagram's embed: a 54px header over a 4:5 video. The frame stops just short of its end (likes and the
+     comment box are cut off) and the TikTok frame takes the same height. */
+  --video-h: calc(51px + var(--video-w) * 1.25);
+  position: absolute;
+  top: calc(var(--nav-h) + (100% - var(--nav-h)) / 2);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  transform: translateY(-50%);
+  animation: homeVideoIn 1s var(--ease) 1.5s both;
+}
+
+.home-video--instagram {
+  left: max(var(--gutter), calc((100% - var(--content-max)) / 2));
+  align-items: flex-start;
+}
+
+.home-video--tiktok {
+  right: max(var(--gutter), calc((100% - var(--content-max)) / 2));
+  align-items: flex-end;
+}
+
+@keyframes homeVideoIn {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 18px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+
+.home-video-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--text-strong);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+}
+
+.home-video-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--red-bright);
+}
+
+.home-video-caption {
+  color: var(--text-muted);
+}
+
+.home-video-frame {
+  position: relative;
+  width: var(--video-w);
+  height: var(--video-h);
+  overflow: hidden;
+  background: rgba(5, 5, 6, 0.85);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* TikTok's player is a 9:16 video: same height as the Instagram frame, its own width */
+.home-video--tiktok .home-video-frame {
+  width: calc(var(--video-h) * 9 / 16);
+}
+
+.home-video-embed {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Instagram's page runs on below the video; it's taller than the frame, which crops it */
+.home-video--instagram .home-video-embed {
+  height: calc(var(--video-h) + 320px);
+}
+
+.home-video-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  animation: homeNextBlink 1.8s steps(2, jump-none) infinite;
+}
+
+.home-video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 32px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--text-strong);
+  text-decoration: none;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+  transition: color var(--dur-med) ease;
+}
+
+.home-video-link:hover,
+.home-video-link:focus-visible {
+  color: var(--red-bright);
+}
+
+.home-video-link-icon {
+  width: 14px;
+  height: 14px;
+  transition: transform var(--dur-med) var(--ease-snap);
+}
+
+.home-video-link:hover .home-video-link-icon {
+  transform: translate(2px, -2px);
+}

@@ -18,6 +18,15 @@ html {
   background: var(--bg);
 }
 
+/* Phones and touch tablets scroll freely: no snap. Sections there can be taller than the screen
+   (About and Contact on short phones, or with Safari's toolbars showing), and the snap kept pulling
+   the page back to a section's top mid-scroll, which felt bumpy. */
+@media (max-width: 768px), (pointer: coarse) {
+  html {
+    scroll-snap-type: none;
+  }
+}
+
 body {
   font-family: var(--font-body);
   font-size: var(--fs-base);

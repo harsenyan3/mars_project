@@ -4,6 +4,7 @@ import { Brackets } from '../../components/ui/Brackets';
 import { Button } from '../../components/ui/Button';
 import { ScrambleText } from '../../components/ui/ScrambleText';
 import { Section } from '../../components/ui/Section';
+import { SocialLinks } from '../../components/common/SocialLinks';
 import type { Concert } from '../../types';
 import { formatConcertDate } from '../../utils/concertDates';
 import logo from '../../assets/images/site/logo-light.png';
@@ -11,6 +12,7 @@ import homeHero from '../../assets/images/site/home-hero.webp';
 import homeHeroPortrait from '../../assets/images/site/home-hero-portrait.webp';
 import homeHeroTiny from '../../assets/images/site/home-hero-tiny.webp';
 import homeHeroPortraitTiny from '../../assets/images/site/home-hero-portrait-tiny.webp';
+import { SocialVideos } from './SocialVideos';
 import { useHomePointer } from './useHomePointer';
 import './Home.css';
 
@@ -120,6 +122,7 @@ export function Home({ ref, nextConcert, onSeeShows }: HomeProps) {
           <p className="home-tagline">
             <ScrambleText text="Live band · Atlanta, GA" delay={1100} duration={900} />
           </p>
+          <SocialLinks variant="icons" only={['instagram', 'tiktok']} className="home-socials" />
         </div>
         <div className="home-action">
           <NextShow concert={nextConcert} />
@@ -131,6 +134,7 @@ export function Home({ ref, nextConcert, onSeeShows }: HomeProps) {
           </div>
         </div>
       </div>
+      <SocialVideos />
       <p className="home-hud home-hud--left" aria-hidden="true">
         33.7490°N · 84.3880°W
       </p>

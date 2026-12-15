@@ -86,6 +86,15 @@
   scrollbar-color: var(--hairline) transparent;
 }
 
+/* Phones and touch tablets: no inner scrolling. A fast flick inside the list would stop at its end
+   (iPhones don't hand the leftover momentum to the page), so the list grows and the page scrolls. */
+@media (max-width: 768px), (pointer: coarse) {
+  .concert-list {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
 .concert-list-item + .concert-list-item {
   border-top: 1px solid var(--hairline);
 }
@@ -124,8 +133,5 @@
 @media (max-width: 768px) {
   .concert-board-head {
     display: none;
-  }
-  .concert-list {
-    max-height: calc(100svh - var(--nav-h) - 13rem);
   }
 }
