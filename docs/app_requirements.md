@@ -36,7 +36,7 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 - **NAV-3** The menu stays fixed at the top and is legible over photos, using text shadows and a faint fade rather than a bar.
 - **NAV-4** Below 768px, the menu collapses to a two-line offset "HUD" icon. It morphs into an "×" and opens a dark side panel (revealed from the icon's corner) with numbered items and the social links. Escape or tapping outside closes it.
 - **NAV-6** The navbar logo is hidden while Home is the active section (Home's centered logo is the only one on screen) and fades in after you scroll past it. The logo and the menu icon align with the content's left and right edges at every width.
-- **NAV-7** On screens 1440px and wider, a slim section rail on the right edge shows `01 / 04`, one tick per section (clickable) and a page-progress line.
+- **NAV-7** No section rail or page-progress indicator (the `01 / 04` rail on wide screens was removed at the band's request, Dec 2026). The menu's active link is the only "where am I" cue.
 - **NAV-5** Clicking a menu item or the logo smooth-scrolls to that section.
 
 ## 4. Sections

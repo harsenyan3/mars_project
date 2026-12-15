@@ -131,7 +131,6 @@ src/
       NavLinks.tsx/.css      the section links: hover = underline grows in; active = vermilion + a bracket marker
                               that slides between items (row). Column (mobile) = numbered, staggered items.
       MobileMenu.tsx/.css    side panel revealed by clip-path from the icon's corner; Escape closes
-      SectionRail.tsx/.css   ≥1440px only: right-edge "01 / 04", section ticks, page-progress line (CSS var, no re-render)
       Footer.tsx/.css        4-column footer (brand + Book, next show, explore, contact/follow) + centered copyright
                               bar. ≤768px: collapsible rows (FooterGroup, grid-rows 0fr→1fr animation)
 

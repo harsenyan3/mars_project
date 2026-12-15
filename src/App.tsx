@@ -2,7 +2,6 @@ import { useCallback, useRef, useState, type RefObject } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { MobileMenu } from './components/layout/MobileMenu';
 import { Footer } from './components/layout/Footer';
-import { SectionRail } from './components/layout/SectionRail';
 import { Home } from './sections/Home/Home';
 import { Shows } from './sections/Shows/Shows';
 import { About } from './sections/About/About';
@@ -42,7 +41,6 @@ function App() {
 
       {mobileMenuOpen && <MobileMenu activeSection={activeSection} onNavigate={scrollTo} onClose={closeMenu} />}
 
-      <SectionRail activeSection={activeSection} onNavigate={scrollTo} />
 
       <main>
         <Home ref={sectionRefs.home} nextConcert={upcomingConcerts[0]} onSeeShows={() => scrollTo('shows')} />
