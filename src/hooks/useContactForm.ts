@@ -1,48 +1,52 @@
-import { useState } from 'react';
-import { CONTACT_EMAIL } from '../data/contact';
-import { sendContactEmail } from '../services/sendContactEmail';
+import { useRef, useState } from 'react';
+import { sendContactMessage } from '../services/sendContactMessage';
 import { ContactFormData } from '../types';
-import { formatPhone, phoneDigits } from '../utils/formatPhone';
+import { validateContact } from '../utils/contactValidation';
+import { formatPhone } from '../utils/formatPhone';
 
 const EMPTY_FORM: ContactFormData = { name: '', email: '', phone: '', message: '' };
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SUCCESS_FLASH_MS = 2000;
 
-/** Owns the contact form's state, validation, and EmailJS submission. */
+/** Owns the contact form's state, validation, inline error and submission to /api/contact. */
 export function useContactForm() {
   const [formData, setFormData] = useState<ContactFormData>(EMPTY_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccessFlash, setShowSuccessFlash] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Hidden field only bots fill in; sent so the server can drop their messages.
+  const [honeypot, setHoneypot] = useState('');
+  // Time since the form appeared; the server drops instant (bot) submissions.
+  const shownAt = useRef(Date.now());
+  // State updates aren't visible within the same click, so a ref blocks double submits.
+  const submitting = useRef(false);
 
   const onFieldChange = (field: keyof ContactFormData, value: string) => {
+    setError(null);
     setFormData((prev) => ({ ...prev, [field]: field === 'phone' ? formatPhone(value) : value }));
   };
 
   const onSubmit = async () => {
-    if (!formData.name || !formData.email || !formData.phone || !formData.message) {
-      alert('Please fill out all fields!');
+    if (submitting.current) return;
+    const checked = validateContact(formData);
+    if (!checked.ok) {
+      setError(checked.error);
       return;
     }
-    if (!EMAIL_REGEX.test(formData.email)) {
-      alert('Please enter a valid email address!');
-      return;
-    }
-    if (phoneDigits(formData.phone).length !== 10) {
-      alert('Please enter a valid 10-digit phone number!');
-      return;
-    }
+    submitting.current = true;
+    setError(null);
     setIsSubmitting(true);
     try {
-      await sendContactEmail(formData);
+      await sendContactMessage(checked.data, { company: honeypot, elapsedMs: Date.now() - shownAt.current });
       setShowSuccessFlash(true);
       setFormData(EMPTY_FORM);
       setTimeout(() => setShowSuccessFlash(false), SUCCESS_FLASH_MS);
-    } catch {
-      alert(`Failed to send message. Please try again or email us directly at ${CONTACT_EMAIL}`);
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   };
 
-  return { formData, onFieldChange, onSubmit, isSubmitting, showSuccessFlash };
+  return { formData, onFieldChange, onSubmit, isSubmitting, showSuccessFlash, error, honeypot, setHoneypot };
 }

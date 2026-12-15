@@ -90,3 +90,26 @@
     height: 6rem;
   }
 }
+
+/* Inline validation / sending error, above the button */
+.contact-form-status {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  line-height: 1.5;
+  color: var(--red-bright);
+  animation: fadeIn var(--dur-med) ease both;
+}
+
+.contact-form-status::before {
+  content: '! ';
+}
+
+/* Honeypot: kept in the layout's flow for bots, but off-screen and invisible for people */
+.contact-form-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

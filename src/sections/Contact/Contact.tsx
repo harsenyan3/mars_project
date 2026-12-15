@@ -13,7 +13,8 @@ interface ContactProps {
 }
 
 export function Contact({ ref }: ContactProps) {
-  const { formData, onFieldChange, onSubmit, isSubmitting, showSuccessFlash } = useContactForm();
+  const { formData, onFieldChange, onSubmit, isSubmitting, showSuccessFlash, error, honeypot, setHoneypot } =
+    useContactForm();
 
   return (
     <>
@@ -33,6 +34,9 @@ export function Contact({ ref }: ContactProps) {
               onFieldChange={onFieldChange}
               onSubmit={onSubmit}
               isSubmitting={isSubmitting}
+              error={error}
+              honeypot={honeypot}
+              onHoneypotChange={setHoneypot}
             />
           </AnimatedSection>
         </div>

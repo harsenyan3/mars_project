@@ -11,6 +11,10 @@ interface ContactFormProps {
   onFieldChange: (field: keyof ContactFormData, value: string) => void;
   onSubmit: () => void;
   isSubmitting: boolean;
+  /** Validation or sending error, shown above the button */
+  error: string | null;
+  honeypot: string;
+  onHoneypotChange: (value: string) => void;
 }
 
 /** Input wrapper: brackets lock onto the field while it has focus. */
@@ -23,7 +27,15 @@ function Field({ children, wide }: { children: ReactNode; wide?: boolean }) {
   );
 }
 
-export function ContactForm({ formData, onFieldChange, onSubmit, isSubmitting }: ContactFormProps) {
+export function ContactForm({
+  formData,
+  onFieldChange,
+  onSubmit,
+  isSubmitting,
+  error,
+  honeypot,
+  onHoneypotChange,
+}: ContactFormProps) {
   return (
     <Panel className="contact-form-panel">
       <HudLabel as="h3" className="contact-panel-label">
@@ -87,6 +99,25 @@ export function ContactForm({ formData, onFieldChange, onSubmit, isSubmitting }:
             className="form-field form-field--textarea"
           ></textarea>
         </Field>
+        {/* Spam trap: off-screen and skipped by keyboard and screen readers; only bots fill it in */}
+        <div className="contact-form-hp" aria-hidden="true">
+          <label>
+            Company
+            <input
+              type="text"
+              name="company"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => onHoneypotChange(e.target.value)}
+            />
+          </label>
+        </div>
+        {error && (
+          <p className="contact-form-status" role="alert">
+            {error}
+          </p>
+        )}
         <Button type="submit" busy={isSubmitting} className="contact-form-submit">
           {isSubmitting ? 'Transmitting…' : 'Send message'}
         </Button>
