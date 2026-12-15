@@ -100,7 +100,7 @@ describe('auto-reply', () => {
   test('the text links Instagram and the shows, and has no visitor input', () => {
     const text = autoReplyText();
     expect(text).toContain('@marsprojectatl');
-    expect(text).toContain('https://marsprojectwebsitev10.vercel.app/#shows');
+    expect(text).toContain('https://www.marsprojectmusic.com/#shows');
     expect(autoReplyText.length).toBe(0); // takes no arguments: nothing the visitor typed can get in
   });
 
