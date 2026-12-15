@@ -7,8 +7,10 @@ import { Section } from '../../components/ui/Section';
 import type { Concert } from '../../types';
 import { formatConcertDate } from '../../utils/concertDates';
 import logo from '../../assets/images/site/logo-light.png';
-import homeHero from '../../assets/images/site/home-hero.jpg';
-import homeHeroPortrait from '../../assets/images/site/home-hero-portrait.jpg';
+import homeHero from '../../assets/images/site/home-hero.webp';
+import homeHeroPortrait from '../../assets/images/site/home-hero-portrait.webp';
+import homeHeroTiny from '../../assets/images/site/home-hero-tiny.webp';
+import homeHeroPortraitTiny from '../../assets/images/site/home-hero-portrait-tiny.webp';
 import { useHomePointer } from './useHomePointer';
 import './Home.css';
 
@@ -46,7 +48,7 @@ function NextShow({ concert }: { concert?: Concert }) {
 function CursorStage({ stageRef }: { stageRef: RefObject<HTMLDivElement | null> }) {
   return (
     <div ref={stageRef} className="home-stage">
-      <img src={homeHero} alt="" className="home-spotlight" />
+      <img src={homeHero} alt="" className="home-spotlight" decoding="async" />
       <div className="home-crosshair home-crosshair--x" />
       <div className="home-crosshair home-crosshair--y" />
       <div className="home-reticle">
@@ -101,6 +103,9 @@ export function Home({ ref, nextConcert, onSeeShows }: HomeProps) {
       variant="image"
       backgroundImage={homeHero}
       mobileBackgroundImage={homeHeroPortrait}
+      placeholder={homeHeroTiny}
+      mobilePlaceholder={homeHeroPortraitTiny}
+      priority
       backgroundPosition="center 30%"
       bgOverlay={finePointer ? <CursorStage stageRef={stageRef} /> : undefined}
       className="home-section"

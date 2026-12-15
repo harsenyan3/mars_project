@@ -1,4 +1,4 @@
-import logoInverted from '../../assets/images/site/logo-inverted.png';
+import logoInverted from '../../assets/images/site/logo-inverted-sm.png';
 import { SectionKey } from '../../types';
 import { NavLinks } from './NavLinks';
 import './Navbar.css';

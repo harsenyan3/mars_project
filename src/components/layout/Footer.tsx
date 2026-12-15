@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { ArrowUp } from 'lucide-react';
-import logoInverted from '../../assets/images/site/logo-inverted.png';
+import logoInverted from '../../assets/images/site/logo-inverted-sm.png';
 import { CONTACT_EMAIL } from '../../data/contact';
 import { NAV_ITEMS } from '../../data/navigation';
 import { useMediaQuery } from '../../hooks/useMediaQuery';

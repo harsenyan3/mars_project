@@ -4,7 +4,8 @@ import { Brackets } from '../../components/ui/Brackets';
 import { Section } from '../../components/ui/Section';
 import { SectionTitle } from '../../components/ui/SectionTitle';
 import { Concert } from '../../types';
-import showsBg from '../../assets/images/site/shows-bg.jpg';
+import showsBg from '../../assets/images/site/shows-bg.webp';
+import showsBgPortrait from '../../assets/images/site/shows-bg-portrait.webp';
 import { ConcertRow } from './ConcertRow';
 import { ShowsEmptyState } from './ShowsEmptyState';
 import './Shows.css';
@@ -21,6 +22,7 @@ export function Shows({ ref, concerts }: ShowsProps) {
       id="shows"
       variant="image"
       backgroundImage={showsBg}
+      mobileBackgroundImage={showsBgPortrait}
       backgroundPosition="center 55%"
       className="shows-section"
     >

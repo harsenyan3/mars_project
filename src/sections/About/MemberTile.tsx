@@ -12,7 +12,7 @@ export function MemberTile({ member }: MemberTileProps) {
     <figure className="member-tile has-brackets">
       <Brackets trigger="hover" />
       <div className="member-tile-frame">
-        <img src={member.image} alt={member.name} className="member-tile-img" loading="lazy" />
+        <img src={member.image} alt={member.name} className="member-tile-img" loading="lazy" decoding="async" />
         <span className="member-tile-scan" aria-hidden="true" />
       </div>
       <figcaption className="member-tile-caption">

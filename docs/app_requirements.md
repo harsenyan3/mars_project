@@ -112,7 +112,7 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 
 - **ANIM-1** Scroll reveals: content fades and slides in as it enters view and exits toward the scroll direction. Section titles wipe up, and panel corner brackets lock on.
 - **ANIM-2** Small labels (eyebrows, panel titles, footer headings, the copyright) decode from random characters into their text once, the first time they're seen. Never body copy or dates.
-- **ANIM-3** Home on load: the photo slowly zooms (Ken Burns), the logo comes into focus from a blur, then the button arrives, its brackets lock on, and it gives one glow pulse.
+- **ANIM-3** Home on load: the photo slowly zooms (Ken Burns), the logo comes into focus from a blur (on phones it fades and rises without the blur, which stutters there), then the button arrives, its brackets lock on, and it gives one glow pulse.
 - **ANIM-4** Hover feedback: buttons get a light sweep and their arrow nudges; show rows get a highlight sweep and their date brackets expand; member tiles get a scan line; inputs get brackets while focused. The contact button shows a "transmitting" sweep while sending, and the confirmation decodes "TRANSMISSION COMPLETE" with a draining countdown bar.
 - **ANIM-5** Ambient loops (photo zooms, glows, orbits) pause while their section is off-screen. Only `transform`, `opacity`, `clip-path` and `filter` are animated.
 - **VIS-7** All design values come from the tokens in `src/styles/tokens.css`.
@@ -132,6 +132,11 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
   - the active nav item has `aria-current`
   - focus is visible
 - **Q-5 Mobile:** form inputs are at least 16px so iOS doesn't zoom in on focus, and layouts use `svh` units so Safari's toolbar doesn't cause jumps.
+- **Q-8 Slow connections (phones first):** on a phone at 1.6 Mbps the landing photo is fully in within ~2 s, and the first screen downloads ≈0.5 MB or less (measured 2026-12-15: 1.5 s, 503 KB, down from 6.3 s and 1.8 MB).
+  - Something is on screen from the first paint: a blurred, inlined placeholder of the landing photo until the real one fades in. Never a blank box.
+  - The landing photo and logo are preloaded at high priority. Every other section's photo is lazy and low priority.
+  - Photos ship as WebP, sized for their slot: phones get their own portrait versions. Logos are palette PNGs, and the nav/footer use a 300px copy.
+  - On phones, nothing animates a blur, and the photo grain (a blend over a zooming photo) is skipped.
 - **Q-6 Tests:** pure logic (date filtering, phone formatting) has unit tests.
 - **Q-7 Deploy:** every push to `main` deploys on Vercel. Local, CI and Vercel use the same Node major (see Q-1).
 
@@ -159,4 +164,4 @@ Needs from the band before building: release title(s), cover art (at least 1500�
 
 ## 9. Open items
 
-- Image weight: member photos were cropped to 4:5 and re-encoded at 640×800 (85–160 KB each, down from 0.6–3.9 MB). `band-members.jpg` is now 2000px (~460 KB); it's no longer shown directly, only as the source for the generated About planet (`about-planet.jpg` ~220 KB, `about-planet-portrait.jpg` ~145 KB). The hero photo is only 1448px wide, so it's soft on large screens; a ≥2400px photo from the band would fix that.
+- Image weight: since 2026-12-15 every photo ships as WebP (see Q-8): members 19–79 KB, Home 86 KB (phones) / 105 KB, About 35 / 104 KB, Shows 111 KB on phones. The desktop Shows photo (~530 KB) is still the heaviest file. `band-members.jpg` (2000px, ~460 KB) isn't shown, only kept as the source for the generated About planet. The hero photo is only 1448px wide, so it's soft on large screens; a ≥2400px photo from the band would fix that.

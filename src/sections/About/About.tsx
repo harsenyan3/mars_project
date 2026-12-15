@@ -5,8 +5,8 @@ import { Panel } from '../../components/ui/Panel';
 import { Section } from '../../components/ui/Section';
 import { BandMember } from '../../types';
 // Generated from band-members.jpg by docs/tools/about-planet.html: the band photo as a liquid planet
-import aboutBg from '../../assets/images/site/about-planet.jpg';
-import aboutBgPortrait from '../../assets/images/site/about-planet-portrait.jpg';
+import aboutBg from '../../assets/images/site/about-planet.webp';
+import aboutBgPortrait from '../../assets/images/site/about-planet-portrait.webp';
 import { MemberCarousel } from './MemberCarousel';
 import './About.css';
 
