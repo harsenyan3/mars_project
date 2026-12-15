@@ -1,0 +1,238 @@
+/* ----- desktop landing's bottom strip: "Latest clips" + two link cards (Home.css sets --clips-h) ----- */
+.home-clips {
+  position: relative;
+  height: var(--clips-h, 260px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4) 0 var(--sp-5);
+  animation: fadeIn 0.9s ease 1.1s both;
+}
+
+/* A darker band behind the strip, edge to edge, with a hairline on top */
+.home-clips::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: var(--surface-solid);
+  border-top: 1px solid var(--hairline);
+}
+
+.home-clips-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+}
+
+.home-clips-title {
+  white-space: nowrap;
+}
+
+.home-clips-rule {
+  flex: 1;
+  height: 1px;
+  background: var(--hairline-strong);
+}
+
+.home-clips-handle {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.home-clips-handle > span {
+  margin-right: var(--sp-2);
+}
+
+.home-clips-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--text);
+  transition: color var(--dur-med) ease;
+}
+
+.home-clips-profile:hover,
+.home-clips-profile:focus-visible {
+  color: var(--red-bright);
+}
+
+.home-clips-profile-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.home-clips-list {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-8);
+  list-style: none;
+}
+
+.home-clips-list > li {
+  display: flex;
+  min-height: 0;
+}
+
+/* ----- one card: cover on the left, platform / title / "Watch on" on the right ----- */
+.home-clip {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: 55% 1fr;
+  min-height: 0;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  background: rgba(5, 5, 6, 0.6);
+  border: 1px solid var(--hairline-strong);
+  transition: border-color var(--dur-med) ease;
+}
+
+.home-clip:hover,
+.home-clip:focus-visible {
+  outline: none;
+  border-color: var(--red);
+}
+
+.home-clip-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* No cover image yet: a faint grid behind the platform logo */
+  background:
+    repeating-linear-gradient(0deg, transparent 0 23px, var(--hairline) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, var(--hairline) 23px 24px),
+    var(--surface-solid);
+}
+
+.home-clip-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.85);
+  transition:
+    transform 0.6s var(--ease),
+    filter var(--dur-med) ease;
+}
+
+.home-clip:hover .home-clip-cover img {
+  transform: scale(1.04);
+  filter: brightness(1);
+}
+
+.home-clip-cover-icon {
+  width: 56px;
+  height: 56px;
+  color: var(--text-faint);
+}
+
+/* Play badge: a small chamfered square with a triangle; fills red on hover */
+.home-clip-play {
+  --ch: var(--chamfer-sm);
+  position: absolute;
+  right: var(--sp-3);
+  bottom: var(--sp-3);
+  width: 36px;
+  height: 36px;
+  background: rgba(5, 5, 6, 0.7);
+  clip-path: polygon(var(--ch) 0, 100% 0, 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, 0 100%, 0 var(--ch));
+  transition: background var(--dur-med) ease;
+}
+
+.home-clip-play::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -6px 0 0 -4px;
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent #fff;
+}
+
+.home-clip:hover .home-clip-play,
+.home-clip:focus-visible .home-clip-play {
+  background: var(--red);
+}
+
+.home-clip-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.home-clip-platform {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.home-clip-platform-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--red-bright);
+}
+
+.home-clip-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+
+.home-clip-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-strong);
+  transition: color var(--dur-med) ease;
+}
+
+.home-clip:hover .home-clip-watch,
+.home-clip:focus-visible .home-clip-watch {
+  color: var(--red-bright);
+}
+
+.home-clip-watch-icon {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--dur-med) var(--ease-snap);
+}
+
+.home-clip:hover .home-clip-watch-icon {
+  transform: translate(2px, -2px);
+}

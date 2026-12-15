@@ -76,13 +76,6 @@
   animation: homeCtaIn 0.9s var(--ease) 1.35s both;
 }
 
-/* Desktop shows the videos instead (SocialVideos, same query as VIDEOS_QUERY) */
-@media (min-width: 1200px) and (min-height: 620px) {
-  .home-socials {
-    display: none;
-  }
-}
-
 .home-action {
   gap: var(--sp-4);
 }
@@ -556,4 +549,58 @@
   .home-reticle-dot {
     animation: none;
   }
+}
+
+/* =====================================================================
+   Desktop split layout (.home-section--split, set while SPLIT_QUERY in Home.tsx
+   matches): logo, tagline, next-show readout and button on the left, the photo in the
+   right ~60%, and the "Latest clips" strip (LatestClips.css) along the bottom.
+   ===================================================================== */
+.home-section--split {
+  /* Height of the clips strip; the photo stops where it starts */
+  --clips-h: clamp(220px, 30svh, 280px);
+}
+
+/* Photo: right of the logo column, from the top down to the clips strip, fading in from the left */
+.home-section--split .section-bg {
+  left: 36%;
+  bottom: var(--clips-h);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 24%);
+}
+
+/* Faces sit ~43–63% down the photo: keep them in the middle of the shorter box */
+.home-section--split .section-bg-img,
+.home-section--split .home-spotlight {
+  object-position: center 60% !important;
+}
+
+.home-section--split .section-bg::after {
+  background:
+    linear-gradient(to bottom, var(--bg) 0%, rgba(5, 5, 6, 0.35) 16%, transparent 30%, transparent 72%, var(--bg) 100%),
+    linear-gradient(to left, rgba(5, 5, 6, 0.45) 0%, transparent 18%);
+}
+
+/* The clips strip sits flush with the bottom of the screen: no section padding above or below */
+.home-section--split .section-inner {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.home-section--split .home-layout {
+  align-self: flex-start;
+  justify-content: center;
+  gap: var(--sp-6);
+  padding: var(--sp-6) 0;
+}
+
+.home-section--split .home-logo {
+  /* As big as the space above the strip allows (605×413 logo, so width = 1.465 × height), capped */
+  width: min(30vw, 520px, calc((100svh - var(--nav-h) - var(--clips-h) - 250px) * 1.465));
+  min-width: 0;
+}
+
+/* The logo sits on the dark side now, not over the photo, so it no longer fades under the cursor */
+.home-section--split[data-interactive] .home-logo-wrap:hover {
+  opacity: 1;
 }

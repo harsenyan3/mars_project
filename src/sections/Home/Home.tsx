@@ -12,7 +12,7 @@ import homeHero from '../../assets/images/site/home-hero.webp';
 import homeHeroPortrait from '../../assets/images/site/home-hero-portrait.webp';
 import homeHeroTiny from '../../assets/images/site/home-hero-tiny.webp';
 import homeHeroPortraitTiny from '../../assets/images/site/home-hero-portrait-tiny.webp';
-import { SocialVideos } from './SocialVideos';
+import { LatestClips } from './LatestClips';
 import { useHomePointer } from './useHomePointer';
 import './Home.css';
 
@@ -40,6 +40,9 @@ function NextShow({ concert }: { concert?: Concert }) {
     </p>
   );
 }
+
+/** Desktop landing: logo, next show and button left, photo right, "Latest clips" strip below. Mirrored in Home.css. */
+export const SPLIT_QUERY = '(min-width: 1024px) and (min-height: 620px)';
 
 /**
  * Desktop cursor layer (mouse/trackpad only): a stage light that reveals the
@@ -96,6 +99,7 @@ function Readout({ stageRef }: { stageRef: RefObject<HTMLDivElement | null> }) {
 export function Home({ ref, nextConcert, onSeeShows }: HomeProps) {
   // Only mouse/trackpad users get the cursor stage (and download its spotlight copy)
   const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)');
+  const split = useMediaQuery(SPLIT_QUERY);
   const stageRef = useHomePointer('.home-cta', finePointer);
 
   return (
@@ -110,7 +114,7 @@ export function Home({ ref, nextConcert, onSeeShows }: HomeProps) {
       priority
       backgroundPosition="center 30%"
       bgOverlay={finePointer ? <CursorStage stageRef={stageRef} /> : undefined}
-      className="home-section"
+      className={`home-section ${split ? 'home-section--split' : ''}`}
     >
       <h1 className="sr-only">MARS Project</h1>
       <div className="home-layout">
@@ -122,7 +126,7 @@ export function Home({ ref, nextConcert, onSeeShows }: HomeProps) {
           <p className="home-tagline">
             <ScrambleText text="Live band · Atlanta, GA" delay={1100} duration={900} />
           </p>
-          <SocialLinks variant="icons" only={['instagram', 'tiktok']} className="home-socials" />
+          {!split && <SocialLinks variant="icons" only={['instagram', 'tiktok']} className="home-socials" />}
         </div>
         <div className="home-action">
           <NextShow concert={nextConcert} />
@@ -134,16 +138,20 @@ export function Home({ ref, nextConcert, onSeeShows }: HomeProps) {
           </div>
         </div>
       </div>
-      <SocialVideos />
-      <p className="home-hud home-hud--left" aria-hidden="true">
-        33.7490°N · 84.3880°W
-      </p>
-      <p className="home-hud home-hud--right" aria-hidden="true">
-        EST. 2025
-      </p>
-      <button className="scroll-indicator" onClick={onSeeShows} aria-label="Scroll to shows">
-        <span className="scroll-arrow" />
-      </button>
+      {split && <LatestClips />}
+      {!split && (
+        <>
+          <p className="home-hud home-hud--left" aria-hidden="true">
+            33.7490°N · 84.3880°W
+          </p>
+          <p className="home-hud home-hud--right" aria-hidden="true">
+            EST. 2025
+          </p>
+          <button className="scroll-indicator" onClick={onSeeShows} aria-label="Scroll to shows">
+            <span className="scroll-arrow" />
+          </button>
+        </>
+      )}
     </Section>
   );
 }

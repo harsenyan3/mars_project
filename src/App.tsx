@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type RefObject } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { Navbar } from './components/layout/Navbar';
 import { MobileMenu } from './components/layout/MobileMenu';
 import { Footer } from './components/layout/Footer';
@@ -50,6 +51,9 @@ function App() {
       </main>
 
       <Footer nextConcert={upcomingConcerts[0]} onNavigate={scrollTo} />
+
+      {/* Vercel Web Analytics: cookieless page-view counts, reported only on the deployed site */}
+      <Analytics />
     </div>
   );
 }
