@@ -8,6 +8,12 @@ test('renders the Mars Project home content', () => {
   expect(screen.getAllByAltText(/mars project/i).length).toBeGreaterThan(0);
 });
 
+test("the contact form's spam trap has a name browsers don't autofill", () => {
+  const { container } = render(<App />);
+  expect(container.querySelector('input[name="company"]')).toBeNull();
+  expect(container.querySelector('.contact-form-hp input')).toHaveAttribute('name', 'mp_hp_note');
+});
+
 test('renders the full footer', () => {
   render(<App />);
   const footer = within(screen.getByRole('contentinfo'));

@@ -53,6 +53,17 @@ describe('validateContact', () => {
     });
   });
 
+  test('strips control characters (a NUL byte would make the database refuse the row)', () => {
+    expect(validateContact({ ...valid, name: 'Da\u0000na\u2028', message: 'a\u0000b\nc\td\u0007' })).toMatchObject({
+      ok: true,
+      data: { name: 'Dana', message: 'ab\nc\td' },
+    });
+  });
+
+  test('a field that is only control characters counts as blank', () => {
+    expect(validateContact({ ...valid, message: '\u0000\u0001' })).toEqual({ ok: false, error: 'Please fill out all fields.' });
+  });
+
   test('trims values and normalizes the phone number', () => {
     expect(
       validateContact({ name: '  Dana ', email: ' dana@example.com ', phone: '404.555.1234', message: ' hi \n' }),

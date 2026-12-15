@@ -18,16 +18,31 @@ afterEach(() => {
 const lastCall = () => fetchMock.mock.calls.at(-1) as [string, RequestInit];
 const headersOf = (init: RequestInit) => new Headers(init.headers);
 
-test('insertMessage posts the row with the key in apikey and Authorization, and returns the id', async () => {
+test('insertMessage posts the row with the secret key in apikey only, and returns the id', async () => {
   fetchMock.mockResolvedValue(new Response(JSON.stringify([{ id: 'row-1' }]), { status: 201 }));
   await expect(insertMessage(row)).resolves.toEqual({ id: 'row-1' });
   const [url, init] = lastCall();
   expect(url).toBe('https://proj.supabase.co/rest/v1/contact_messages');
   expect(init.method).toBe('POST');
   expect(headersOf(init).get('apikey')).toBe('sb_secret_test');
-  expect(headersOf(init).get('authorization')).toBe('Bearer sb_secret_test');
+  expect(headersOf(init).get('authorization')).toBeNull();
+  expect(init.signal).toBeInstanceOf(AbortSignal);
   expect(headersOf(init).get('prefer')).toBe('return=representation');
   expect(JSON.parse(init.body as string)).toEqual(row);
+});
+
+test('a legacy service-role JWT also goes in Authorization', async () => {
+  vi.stubEnv('SUPABASE_SECRET_KEY', 'eyJhbGciOi.legacy.jwt');
+  fetchMock.mockResolvedValue(new Response('[]', { status: 200 }));
+  await pingSupabase();
+  const [, init] = lastCall();
+  expect(headersOf(init).get('apikey')).toBe('eyJhbGciOi.legacy.jwt');
+  expect(headersOf(init).get('authorization')).toBe('Bearer eyJhbGciOi.legacy.jwt');
+});
+
+test('an empty insert result is a SupabaseError, not a TypeError', async () => {
+  fetchMock.mockResolvedValue(new Response('[]', { status: 201 }));
+  await expect(insertMessage(row)).rejects.toBeInstanceOf(SupabaseError);
 });
 
 test('updateMessage patches the row by id', async () => {

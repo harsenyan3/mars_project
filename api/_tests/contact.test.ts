@@ -86,6 +86,20 @@ test('a submit faster than 3 seconds gets a silent 200 and nothing happens', asy
   nothingSent();
 });
 
+test('a missing fill time counts as a bot', async () => {
+  const { elapsedMs: _drop, ...noTime } = valid;
+  void _drop;
+  const res = await handleContact(post(noTime));
+  expect(res.status).toBe(200);
+  nothingSent();
+});
+
+test('spam drops are logged so a false positive can be noticed', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  await handleContact(post({ ...valid, company: 'Acme SEO' }));
+  expect(warn.mock.calls.flat().join(' ')).toContain('[contact] dropped as spam');
+});
+
 test('invalid input is a 400 with the validation message', async () => {
   const res = await handleContact(post({ ...valid, email: 'nope' }));
   expect(res.status).toBe(400);
@@ -124,11 +138,12 @@ test('saved but band email failed: still a 200, and the failure is recorded', as
   expect(updateMessage).toHaveBeenCalledWith('row-1', expect.objectContaining({ notified: false, error: expect.stringContaining('403') }));
 });
 
-test('database down but band emailed: still a 200', async () => {
+test('database down but band emailed: still a 200, with no auto-reply promising it reached us', async () => {
   insertMessage.mockRejectedValue(new supabase.SupabaseError('down'));
   const res = await handleContact(post(valid));
   expect(res.status).toBe(200);
-  expect(sendBandNotification).toHaveBeenCalled();
+  expect(sendAutoReply).not.toHaveBeenCalled();
+  expect(sendBandNotification.mock.calls[0][1]).toEqual({ state: 'skipped', reason: 'message not saved to the database' });
   expect(updateMessage).not.toHaveBeenCalled();
 });
 
@@ -163,7 +178,7 @@ test('at the daily cap the auto-reply is skipped', async () => {
   const res = await handleContact(post(valid));
   expect(res.status).toBe(200);
   expect(sendAutoReply).not.toHaveBeenCalled();
-  expect(sendBandNotification.mock.calls[0][1]).toEqual({ state: 'skipped' });
+  expect(sendBandNotification.mock.calls[0][1]).toEqual({ state: 'skipped', reason: 'daily cap reached' });
 });
 
 test('a missing IP salt still works (hashes with an empty salt) rather than refusing the message', async () => {

@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
-import { SITE_URL, SOCIAL } from '../../src/data/site';
-import type { ContactInput } from '../../src/utils/contactValidation';
-import { requireEnv } from './env';
+import { SITE_URL, SOCIAL } from '../../src/data/site.js';
+import type { ContactInput } from '../../src/utils/contactValidation.js';
+import { requireEnv } from './env.js';
 
 /** An email provider refused or couldn't be reached; `status` is set for an HTTP refusal. */
 export class MailError extends Error {
@@ -13,11 +13,16 @@ export class MailError extends Error {
   }
 }
 
-export type AutoReplyStatus = { state: 'sent' } | { state: 'skipped' } | { state: 'failed'; reason: string };
+export type AutoReplyStatus =
+  | { state: 'sent' }
+  | { state: 'skipped'; reason: string }
+  | { state: 'failed'; reason: string };
 export type Failure = { name: string; detail: string; fix: string };
 
 const RESEND_API = 'https://api.resend.com';
 const RESEND_FROM = 'MARS Project website <onboarding@resend.dev>';
+// A hung provider must not use up the function's time and block the steps after it.
+const TIMEOUT_MS = 8000;
 
 // ----- Resend: messages and alerts to the band -----
 
@@ -28,7 +33,7 @@ async function resend(path: string, init: RequestInit = {}): Promise<Response> {
   if (init.body) headers.set('Content-Type', 'application/json');
   let response: Response;
   try {
-    response = await fetch(`${RESEND_API}${path}`, { ...init, headers });
+    response = await fetch(`${RESEND_API}${path}`, { ...init, headers, signal: AbortSignal.timeout(TIMEOUT_MS) });
   } catch (err) {
     throw new MailError(`Resend unreachable: ${(err as Error).message}`);
   }
@@ -49,7 +54,7 @@ async function emailBand(subject: string, text: string, replyTo?: string): Promi
 
 function describeAutoReply(status: AutoReplyStatus): string {
   if (status.state === 'sent') return 'Auto-reply: sent';
-  if (status.state === 'skipped') return 'Auto-reply: skipped (daily cap reached)';
+  if (status.state === 'skipped') return `Auto-reply: skipped (${status.reason})`;
   return `Auto-reply: FAILED: ${status.reason}`;
 }
 
@@ -112,6 +117,9 @@ function gmailTransport() {
       port: 465,
       secure: true,
       auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+      connectionTimeout: TIMEOUT_MS,
+      greetingTimeout: TIMEOUT_MS,
+      socketTimeout: TIMEOUT_MS,
     }),
   };
 }

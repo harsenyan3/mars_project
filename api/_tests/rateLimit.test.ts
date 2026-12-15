@@ -49,6 +49,20 @@ test('falls back to memory when Supabase is down, and the window slides', async 
   await expect(checkRateLimit('h', minutesLater(11))).resolves.toEqual({ limited: false, source: 'memory' });
 });
 
+test('still limits when Supabase answers but the rows never get saved', async () => {
+  countRecentByIp.mockResolvedValue(0);
+  for (let i = 0; i < 5; i++) {
+    await expect(checkRateLimit('h', NOW)).resolves.toMatchObject({ limited: false });
+  }
+  await expect(checkRateLimit('h', NOW)).resolves.toMatchObject({ limited: true });
+});
+
+test('the auto-reply cap counts this instance even when Supabase shows none', async () => {
+  countAutoRepliesSince.mockResolvedValue(0);
+  for (let i = 0; i < 50; i++) recordAutoReplyInMemory(NOW);
+  await expect(canAutoReply(NOW)).resolves.toBe(false);
+});
+
 test('auto-replies stop at 50 per UTC day, counted in Supabase', async () => {
   countAutoRepliesSince.mockResolvedValue(49);
   await expect(canAutoReply(NOW)).resolves.toBe(true);

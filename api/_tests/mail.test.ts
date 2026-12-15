@@ -43,6 +43,7 @@ describe('sendBandNotification', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://api.resend.com/emails');
     expect(new Headers(init.headers).get('authorization')).toBe('Bearer re_test');
+    expect(init.signal).toBeInstanceOf(AbortSignal);
     const body = resendBody();
     expect(body).toMatchObject({
       from: 'MARS Project website <onboarding@resend.dev>',
@@ -65,7 +66,7 @@ describe('sendBandNotification', () => {
     fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
     await sendBandNotification(input, { state: 'failed', reason: 'Gmail rejected the login.' });
     expect(resendBody().text).toContain('Auto-reply: FAILED: Gmail rejected the login.');
-    await sendBandNotification(input, { state: 'skipped' });
+    await sendBandNotification(input, { state: 'skipped', reason: 'daily cap reached' });
     expect(resendBody().text).toContain('Auto-reply: skipped (daily cap reached)');
   });
 
@@ -84,6 +85,9 @@ describe('auto-reply', () => {
       port: 465,
       secure: true,
       auth: { user: 'marsprojectatl@gmail.com', pass: 'app-pass' },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 8000,
     });
     expect(sendMail).toHaveBeenCalledWith({
       from: 'MARS Project <marsprojectatl@gmail.com>',

@@ -2,11 +2,11 @@
 // Saves the message to Supabase, auto-replies from the band Gmail, and emails the band through
 // Resend. Succeeds if the message was saved or the band was emailed; see the design doc
 // (docs/superpowers/specs/2026-12-14-contact-backend-design.md).
-import { CONTACT_EMAIL } from '../src/data/site';
-import { validateContact } from '../src/utils/contactValidation';
-import { type AutoReplyStatus, explainGmailError, sendAutoReply, sendBandNotification } from './_lib/mail';
-import { canAutoReply, checkRateLimit, clientIp, hashIp, recordAutoReplyInMemory } from './_lib/rateLimit';
-import { insertMessage, updateMessage } from './_lib/supabase';
+import { CONTACT_EMAIL } from '../src/data/site.js';
+import { validateContact } from '../src/utils/contactValidation.js';
+import { type AutoReplyStatus, explainGmailError, sendAutoReply, sendBandNotification } from './_lib/mail.js';
+import { canAutoReply, checkRateLimit, clientIp, hashIp, recordAutoReplyInMemory } from './_lib/rateLimit.js';
+import { insertMessage, updateMessage } from './_lib/supabase.js';
 
 const MIN_FILL_MS = 3000;
 
@@ -28,9 +28,13 @@ export async function handleContact(request: Request): Promise<Response> {
     return reply(400, { error: 'Invalid request.' });
   }
 
-  // Spam: bots fill the hidden field or submit instantly. Answer as if sent so they learn nothing.
+  // Spam: bots fill the hidden field, or submit instantly or without the form's timer. Answer as
+  // if sent so they learn nothing, but log it (never the content) so a false positive shows up.
   const { company, elapsedMs } = body as { company?: unknown; elapsedMs?: unknown };
-  if ((typeof company === 'string' && company.trim()) || (typeof elapsedMs === 'number' && elapsedMs < MIN_FILL_MS)) {
+  const trapFilled = typeof company === 'string' && company.trim() !== '';
+  const tooFast = typeof elapsedMs !== 'number' || !Number.isFinite(elapsedMs) || elapsedMs < MIN_FILL_MS;
+  if (trapFilled || tooFast) {
+    console.warn('[contact] dropped as spam:', trapFilled ? 'honeypot filled' : `fill time ${String(elapsedMs)}`);
     return ok();
   }
 
@@ -55,8 +59,13 @@ export async function handleContact(request: Request): Promise<Response> {
     errors.push(`save: ${short(err)}`);
   }
 
-  let autoReply: AutoReplyStatus = { state: 'skipped' };
-  if (await canAutoReply()) {
+  // The auto-reply says "it reached us", so it only goes out once the message is safely saved.
+  let autoReply: AutoReplyStatus;
+  if (!rowId) {
+    autoReply = { state: 'skipped', reason: 'message not saved to the database' };
+  } else if (!(await canAutoReply())) {
+    autoReply = { state: 'skipped', reason: 'daily cap reached' };
+  } else {
     try {
       await sendAutoReply(input.email);
       recordAutoReplyInMemory();

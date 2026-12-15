@@ -1,6 +1,6 @@
 // GET /api/health: the same checks as the daily cron, without emailing. Called daily by the
 // GitHub Actions "Health" workflow (backup alert path) with `Authorization: Bearer $HEALTH_CHECK_SECRET`.
-import { isAuthorized, json, runChecks } from './_lib/checks';
+import { isAuthorized, json, runChecks } from './_lib/checks.js';
 
 export default {
   async fetch(request: Request): Promise<Response> {

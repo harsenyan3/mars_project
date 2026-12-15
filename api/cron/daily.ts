@@ -1,8 +1,8 @@
 // GET /api/cron/daily: run once a day by Vercel Cron (vercel.json). Vercel sends
 // `Authorization: Bearer $CRON_SECRET`. Checks Supabase (which also keeps the free project from
 // pausing), the Gmail login and the Resend key; emails the band an alert if any fail.
-import { isAuthorized, json, runChecks } from '../_lib/checks';
-import { sendAlert } from '../_lib/mail';
+import { isAuthorized, json, runChecks } from '../_lib/checks.js';
+import { sendAlert } from '../_lib/mail.js';
 
 export default {
   async fetch(request: Request): Promise<Response> {

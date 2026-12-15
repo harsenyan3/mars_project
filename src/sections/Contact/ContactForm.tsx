@@ -105,7 +105,7 @@ export function ContactForm({
             Company
             <input
               type="text"
-              name="company"
+              name="mp_hp_note"
               tabIndex={-1}
               autoComplete="off"
               value={honeypot}

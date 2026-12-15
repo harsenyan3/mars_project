@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { countAutoRepliesSince, countRecentByIp } from './supabase';
+import { countAutoRepliesSince, countRecentByIp } from './supabase.js';
 
 export const RATE_LIMIT = { max: 5, windowMs: 10 * 60_000 } as const;
 export const AUTO_REPLY_DAILY_CAP = 50;
@@ -40,7 +40,8 @@ export async function checkRateLimit(
   const inMemory = rememberAndCount(ipHash, now.getTime());
   try {
     const inDb = await countRecentByIp(ipHash, new Date(now.getTime() - RATE_LIMIT.windowMs).toISOString());
-    return { limited: inDb >= RATE_LIMIT.max, source: 'db' };
+    // The larger count wins: rows that failed to save don't show up in the database.
+    return { limited: Math.max(inDb, inMemory) >= RATE_LIMIT.max, source: 'db' };
   } catch {
     return { limited: inMemory >= RATE_LIMIT.max, source: 'memory' };
   }
@@ -65,7 +66,7 @@ export function recordAutoReplyInMemory(now: Date = new Date()): void {
 export async function canAutoReply(now: Date = new Date()): Promise<boolean> {
   try {
     const sent = await countAutoRepliesSince(`${utcDay(now)}T00:00:00.000Z`);
-    return sent < AUTO_REPLY_DAILY_CAP;
+    return Math.max(sent, memoryAutoReplies(now)) < AUTO_REPLY_DAILY_CAP;
   } catch {
     return memoryAutoReplies(now) < AUTO_REPLY_DAILY_CAP;
   }

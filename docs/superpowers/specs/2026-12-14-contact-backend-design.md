@@ -294,6 +294,25 @@ A shared module, `api/_lib/checks.ts`, runs three checks. Each returns `{ ok, de
 - **The band's phone number was removed** from the Contact "Reach out" list and the footer
   (2026-12-14, the band's request). The form still asks visitors for their phone number.
 
+## Changes after the code review (2026-12-14)
+
+- **The auto-reply goes out only once the message is saved.** Otherwise a submission that fails to
+  save (for example one containing a NUL byte) would skip the database-based limits and still
+  make the band Gmail mail an address the attacker picks. When the save fails, the band's copy
+  says `Auto-reply: skipped (message not saved to the database)`.
+- **Both limits use the larger of the database count and this instance's in-memory count,** so
+  rows that never saved still count.
+- **Control characters are stripped** from every field (the message keeps tabs and line breaks).
+- **A missing or non-numeric `elapsedMs` counts as a bot.** Spam drops are logged with the reason
+  only.
+- **The honeypot input is named `mp_hp_note`,** so browser address autofill can't fill it. It's
+  still sent to the server as `company`.
+- **Supabase:** the key goes in `apikey`, plus `Authorization` only for a legacy JWT key. This
+  replaces the "same key in both headers" note above.
+- **Every provider call times out after 8 seconds,** using `AbortSignal.timeout` and nodemailer's
+  connection, greeting and socket timeouts.
+- **Relative imports in `api/` end in `.js`,** because Vercel runs native ES modules.
+
 ## Left to the builder
 
 - The exact copy of inline messages and alert emails, and the styling of the status line within

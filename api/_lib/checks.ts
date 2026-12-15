@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
-import { MissingEnvError } from './env';
-import { checkResend, explainGmailError, GMAIL_AUTH_FIX, verifyGmail } from './mail';
-import { pingSupabase } from './supabase';
+import { MissingEnvError } from './env.js';
+import { checkResend, explainGmailError, GMAIL_AUTH_FIX, verifyGmail } from './mail.js';
+import { pingSupabase } from './supabase.js';
 
 export type CheckName = 'supabase' | 'gmail' | 'resend';
 export type CheckResult = { name: CheckName; ok: boolean; detail: string; fix: string };
