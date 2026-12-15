@@ -34,6 +34,15 @@ External material the project relies on or was shaped by. Add an entry when you 
 | lucide-react 1.x | [lucide.dev](https://lucide.dev/) (no brand icons in v1; Instagram/TikTok are custom SVGs) |
 | GitHub Actions | [actions/checkout](https://github.com/actions/checkout), [actions/setup-node](https://github.com/actions/setup-node) (both v7) |
 
+## Security advisories resolved (2026-12-14 `npm audit fix`)
+
+All dev-only (lint tooling), fixed by lockfile bumps alone: eslint 10.13.0 → 10.17.0, typescript-eslint 8.72.1 → 8.76.0, cross-spawn 7.0.6 → 7.1.2, minimatch 10.2.6 → 11.0.13.
+
+| Package | Advisories |
+|---|---|
+| cross-spawn 7.0.0 – 7.1.0 (via eslint), critical | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh), [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f) |
+| minimatch 7.0.0 – 11.0.7 (via eslint, @eslint/config-array, @typescript-eslint/typescript-estree) | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) |
+
 ## Security advisories resolved (2026-10-28 upgrade)
 
 | Package | Advisories |
