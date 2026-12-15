@@ -22,3 +22,16 @@ test('renders the full footer', () => {
   expect(footer.getByRole('link', { name: /marsprojectatl@gmail.com/i })).toBeInTheDocument();
   expect(footer.getByRole('button', { name: /back to top/i })).toBeInTheDocument();
 });
+
+test('the landing has small Instagram and TikTok logo buttons under the tagline', () => {
+  const { container } = render(<App />);
+  const brand = within(container.querySelector('#home .home-brand') as HTMLElement);
+  const instagram = brand.getByRole('link', { name: /instagram/i });
+  const tiktok = brand.getByRole('link', { name: /tiktok/i });
+  expect(instagram).toHaveAttribute('href', 'https://instagram.com/marsprojectatl');
+  expect(tiktok).toHaveAttribute('href', 'https://tiktok.com/@marsprojectatl');
+  // Logo only: the platform name is the accessible label, not visible text
+  expect(instagram.textContent).toBe('');
+  expect(tiktok.textContent).toBe('');
+  expect(brand.queryByRole('link', { name: /all links/i })).toBeNull();
+});

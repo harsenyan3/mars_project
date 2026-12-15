@@ -29,7 +29,7 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 
   Content must fit without scrolling inside the section. The one exception is a Shows list that outgrows the screen, which scrolls inside its own area.
 - **LAY-2** On unusually short windows (e.g. 320×568, or a phone in landscape), sections may grow taller than the screen. They must never clip content.
-- **LAY-3** Scrolling snaps gently to sections (proximity, not mandatory). Free scrolling still works.
+- **LAY-3** With a mouse or trackpad, scrolling snaps gently to sections (proximity, not mandatory); free scrolling still works. Phones and touch tablets (≤768px or a touch-only pointer) scroll completely freely, with no snapping (Dec 2026: the snap made scrolling feel bumpy there).
 - **LAY-4** No horizontal page scrolling at any width ≥ 320px.
 - **NAV-1** The top menu has **no solid background**, at any time: not on hover, not on scroll.
 - **NAV-2** Hovering a menu item underlines it. The current section's item is vermilion, framed by a bracket marker that slides between items as the section changes.
@@ -42,9 +42,14 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 ## 4. Sections
 
 ### Home
-- **HOME-1** The band photo fills the screen as a dimmed backdrop. The band logo (`logo-light.png`) sits **in front of it**, over the crowd near the top (~30% of the width on desktop, ~78% on phones), with one **"See shows"** button (scrolls to Shows) below the band's faces. A small Roboto Mono tagline ("Live band · Atlanta, GA", flanked by vermilion rules) sits under the logo, and a next-show readout (blinking light, "Next show · JAN 08 · Roswell, GA" from the soonest upcoming show, or "New dates soon" when none are booked) sits just above the button. They fill the space between logo and button without covering the faces. No social icons. The page keeps a screen-reader-only "MARS Project" heading. Small Roboto Mono coordinates sit in the bottom corners on desktop.
+- **HOME-1** The band photo fills the screen as a dimmed backdrop. The band logo (`logo-light.png`) sits **in front of it**, over the crowd near the top (~30% of the width on desktop, ~78% on phones), with one **"See shows"** button (scrolls to Shows) below the band's faces. A small Roboto Mono tagline ("Live band · Atlanta, GA", flanked by vermilion rules) sits under the logo, and a next-show readout (blinking light, "Next show · JAN 08 · Roswell, GA" from the soonest upcoming show, or "New dates soon" when none are booked) sits just above the button. They fill the space between logo and button without covering the faces. Social links per HOME-4. The page keeps a screen-reader-only "MARS Project" heading. Small Roboto Mono coordinates sit in the bottom corners on desktop.
 - **HOME-3** With a mouse or trackpad (not touch), Home is interactive: the photo dims further, a soft stage light follows the cursor and shows the photo bright and in full colour, and a HUD reticle (four corner brackets, faint full-screen crosshairs, a live `X 0000 · Y 0000` readout) trails the cursor and snaps around the "See shows" button on hover. The button drifts slightly against the cursor (parallax). The logo stays still (the band asked for that), but fades out while the cursor is over it so the stage light shows the crowd underneath, and fades back when it leaves. Touch devices keep the static Home and never download the spotlight's extra photo copy.
 - **HOME-2** All five members must be visible on phones too. Phones get a separate portrait photo (`home-hero-portrait.jpg`) with the faces between the logo and the button. A scroll hint arrow shows only on screens taller than 760px.
+- **HOME-4** Socials on the landing (Dec 2026):
+  - **Desktop** (at least 1200×620): the band's latest Instagram reel left of the logo and latest TikTok video right of it, each in a bracketed frame with an "Instagram // Latest reel" / "TikTok // Latest video" label above and an `@marsprojectatl ↗` link to the profile below. They're official embeds (Instagram's embed page, cropped to its header and video; TikTok's embed player, no autoplay). The two videos are links in `src/data/featuredVideos.ts`; swapping one means pasting the new share link there and redeploying.
+  - The embeds weigh 1–2 MB, so they load only on desktop and only after the page has finished loading (Q-8): the landing itself never waits for Instagram or TikTok.
+  - **Smaller screens** (phones, tablets, small laptops): two small chamfered logo buttons (Instagram, TikTok) under the tagline, linking to the profiles. No embeds.
+  - Known gap: on short phones (iPhone SE, or Safari with toolbars showing, ≤700px tall) the buttons overlap the tops of two members' heads.
 
 ### Shows
 - **SHOW-1** A conventional band tour-date list, styled after typical touring-band sites (see `Sources.md`). Each row shows:

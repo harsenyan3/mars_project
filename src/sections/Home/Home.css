@@ -69,6 +69,20 @@
   gap: var(--sp-4);
 }
 
+/* Instagram + TikTok logo buttons under the tagline: arrive just after it, centred */
+.home-socials {
+  justify-content: center;
+  gap: var(--sp-3);
+  animation: homeCtaIn 0.9s var(--ease) 1.35s both;
+}
+
+/* Desktop shows the videos instead (SocialVideos, same query as VIDEOS_QUERY) */
+@media (min-width: 1200px) and (min-height: 620px) {
+  .home-socials {
+    display: none;
+  }
+}
+
 .home-action {
   gap: var(--sp-4);
 }

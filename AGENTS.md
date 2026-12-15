@@ -74,6 +74,7 @@ src/
                               soonest first, evaluated at page load). Old entries stay as a record.
     bandMembers.ts           roster + member photo imports
     socials.ts               Instagram / TikTok / Linktree — single source for every social link on the site
+    featuredVideos.ts        share links of the two videos on the desktop landing (swap by pasting a new link)
     contact.ts               CONTACT_EMAIL + contactMethods (email, Instagram; no phone number, by the band's request)
     navigation.ts            NAV_ITEMS (shared by Navbar + MobileMenu)
   hooks/
@@ -88,6 +89,7 @@ src/
     formatPhone.ts (+ .test)     "(404) 555-1234" input masking, phoneDigits()
     concertDates.ts (+ .test)    parseConcertDate, isUpcoming, formatConcertDate → { monthDay: 'NOV 13', year }
     scramble.ts (+ .test)        scrambleFrame(): one frame of the label "decode" effect
+    socialEmbeds.ts (+ .test)    Instagram/TikTok share link → embed address (instagramEmbedUrl, tiktokPlayerUrl)
   styles/
     tokens.css               :root design tokens: vermilion palette, fonts, type scale (--fs-*), spacing (--sp-*),
                               chamfer/bracket sizes, motion (--ease*, --dur-*, --stagger), --nav-h, --gutter …
@@ -144,6 +146,10 @@ src/
                               home-hero-portrait.webp (all 5 fit the width), slid up by --home-photo-shift (5svh, 7.5svh on tall
                               phones) so the faces sit between the tagline and the next-show card. The logo is decorative (alt=""), so a
                               visually hidden <h1> (.sr-only in global.css) carries the page title.
+                              Socials (requirement HOME-4): SocialVideos.tsx puts the latest Instagram reel and TikTok, from
+                              data/featuredVideos.ts (share links; utils/socialEmbeds.ts turns them into embed addresses),
+                              either side of the logo at ≥1200×620 (VIDEOS_QUERY, mirrored in Home.css), loaded 1.5 s after the
+                              page's load event; smaller screens get SocialLinks icon buttons under the tagline instead.
     Shows/                   Shows (bracketed tour board with mono header/footer strips), ConcertRow (DateBadge ·
                               city/venue · tickets or a chamfered tag), ShowsEmptyState
     About/                   About (story panel + members over the generated planet, slow "approach" zoom), MemberCarousel (3×2 grid on desktop; centered carousel
@@ -190,7 +196,7 @@ public/                      served verbatim at the site root: favicon.png, appl
   - Image sections also get a static film-grain layer.
   - Plain sections: two slow-drifting vermilion glows, a faint grid and slowly turning orbit lines, masked out at the edges.
   - Every section shares the single `--bg` color, so the seams are invisible. Don't remove or swap an existing section photo for the sake of a pattern without asking the band first.
-- **Scroll snap:** `html { scroll-snap-type: y proximity }`, plus `scroll-snap-align: start` on sections (and `end` on the footer). This is gentle on purpose, not `mandatory`.
+- **Scroll snap:** `html { scroll-snap-type: y proximity }`, plus `scroll-snap-align: start` on sections (and `end` on the footer). This is gentle on purpose, not `mandatory`. Phones and touch tablets (`(max-width: 768px), (pointer: coarse)` in `global.css`) get no snap at all: free scroll, because sections taller than the screen made the snap tug mid-scroll.
 - **"Mission control" look** (replaced Liquid Glass, Dec 2026; see the design doc): dark hairline panels, vermilion corner brackets that lock on, chamfered buttons/tags/icon boxes via `clip-path`, Roboto Mono technical text. No rounded corners.
 - **Motion:** animate only transform/opacity/clip-path/filter. Reveals key off `.reveal.is-inview` from AnimatedSection. Reduced motion is handled once in `global.css` (all animations and transitions finish instantly) plus ScrambleText's own check; new animations get that for free.
 - **Navbar:** never gets a background (no hover or scrolled state). The links have a text-shadow, and a faint top fade under the nav keeps them legible over photos. Navbar, sections and footer share one frame (`max-width: calc(var(--content-max) + 2 * var(--gutter))`), so the logo and menu icon line up with content edges.
@@ -207,6 +213,6 @@ public/                      served verbatim at the site root: favicon.png, appl
 
 - **Security (handled 2026-08-27, verify it stayed fixed):** `src/token.txt` used to contain what looked like a live GitHub personal access token, committed to git history. It's been deleted and `.gitignore`d. The token itself still needs revoking on GitHub (Settings → Developer settings → tokens) if that hasn't happened; deleting the file doesn't remove it from past commits.
 - **Image weight (2026-12-15, see requirement Q-8):** the phone landing downloads ~0.5 MB (was 1.8 MB). `index.html` preloads the Home photo (one per breakpoint) and logo, and paints the blurred placeholder before the script runs; keep those paths in step with the imports in `Home.tsx`. The desktop `shows-bg.webp` (~530 KB) is the heaviest file. `home-hero` (1448×1086) is soft on big screens; a ≥2400px replacement from the band would help.
-- Tests: App smoke tests (home heading + "See shows", full footer); unit tests for `formatPhone`, `concertDates`, `scramble` and `contactValidation`; `Section` (photo loading priority, placeholder, fade-in); `useContactForm`; and the whole contact backend in `api/_tests/` (endpoint outcomes, spam rules, rate limits, Supabase/Resend/Gmail calls, cron + health). No coverage of scroll spy yet.
+- Tests: App smoke tests (home heading + "See shows", full footer, landing IG/TikTok buttons); unit tests for `formatPhone`, `concertDates`, `scramble`, `socialEmbeds` and `contactValidation`; `SocialVideos` (desktop only, loads after the page); `Section` (photo loading priority, placeholder, fade-in); `useContactForm`; and the whole contact backend in `api/_tests/` (endpoint outcomes, spam rules, rate limits, Supabase/Resend/Gmail calls, cron + health). No coverage of scroll spy yet.
 - **Contact backend setup (band, outside the repo):** Gmail 2-Step Verification + app password; a Resend account on the band Gmail with a full-access key; a Supabase project with `supabase/migrations/*.sql` run once; the env vars above in Vercel; `HEALTH_CHECK_SECRET` in GitHub Actions secrets. Until the Vercel vars are set, the form answers with an error, so set them before merging and test on the PR preview.
 - No router: adding a second real page (press kit, blog) means pulling in `react-router` rather than extending the section pattern.
