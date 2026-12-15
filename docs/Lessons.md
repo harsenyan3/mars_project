@@ -10,6 +10,10 @@ Each entry follows this format:
 
 ---
 
+### 2026-12-15 — On a slow phone the landing photo arrived last, so it looked like a blank box
+**What happened:** At 1.6 Mbps the Home photo finished at 6.3 s; at 0.5 Mbps it hadn't arrived after 15 s. In a client-rendered app the browser doesn't learn about any image until the script has run, and then every section's photo (1.8 MB in total, the Shows photo alone 0.9 MB) started at once and split the connection. Moving the phone photo with `object-position` also did nothing, because a portrait photo that fills the screen's height has no vertical slack.
+**Rule:** Preload the above-the-fold images in `index.html` (one per breakpoint, via `media`), mark every other photo lazy + low priority, ship WebP sized per breakpoint, and show an inlined blurred placeholder. Measure with `Network.emulateNetworkConditions` on an emulated phone before and after (scripts like the ones used here: load timeline + screenshots at 1/3/5 s). To move a photo that already fills one dimension, shift it (`top`) and hide the gap under a fade; scaling it crops the sides.
+
 ### 2026-12-15 — PR previews ignored env vars that were set for Production only
 **What happened:** `/api/health` on the PR #9 preview kept answering 401 with the right secret. Every variable had been added with only **Production** ticked, so the preview build had none of them. Two more snags: redeploying from Vercel's Deployments list picked a build of `main` (no `api/` yet → 404), and a deployment keeps the values it was built with, so changing a variable did nothing until the branch was rebuilt. The health check's 401 looks the same whether the secret is wrong or missing.
 **Rule:** Tick **Production and Preview** for every variable. After changing one, rebuild the branch (push a commit, or redeploy the build whose commit matches the branch head) and test on the branch's stable `…-git-<branch>-…vercel.app` link, not a per-build URL.

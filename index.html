@@ -11,6 +11,11 @@
     />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
+    <!-- The landing photo and logo start downloading with the page instead of waiting for the
+         script (the picture's <source> uses the same 768px breakpoint, so each device gets one photo) -->
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(max-width: 768px)" href="/src/assets/images/site/home-hero-portrait.webp" />
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" media="(min-width: 769px)" href="/src/assets/images/site/home-hero.webp" />
+    <link rel="preload" as="image" fetchpriority="high" href="/src/assets/images/site/logo-light.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Unbounded: headings, labels, buttons. Manrope: body. Roboto Mono: small technical text. -->
@@ -19,6 +24,20 @@
       href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&family=Unbounded:wght@400;500;600;700&display=swap"
     />
     <title>MARS Project</title>
+    <!-- First paint, before the script arrives on a slow connection: the landing photo's blurred
+         placeholder (tiny files, inlined by Vite) instead of a black screen. React replaces it. -->
+    <style>
+      #root:empty {
+        min-height: 100svh;
+        background: #050506 url('/src/assets/images/site/home-hero-tiny.webp') center / cover no-repeat;
+        filter: blur(18px) brightness(0.6);
+      }
+      @media (max-width: 768px) {
+        #root:empty {
+          background-image: url('/src/assets/images/site/home-hero-portrait-tiny.webp');
+        }
+      }
+    </style>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

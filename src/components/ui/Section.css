@@ -53,6 +53,37 @@
   filter: brightness(0.6) saturate(0.9);
 }
 
+/* Placeholder: a ~24px copy of the photo (inlined, so it's there instantly), blurred and dimmed
+   like the photo. The real photo fades in over it, so a slow connection never shows a blank box. */
+.section-bg--ph::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--section-ph) center / cover no-repeat;
+  filter: blur(18px) brightness(0.6);
+  transform: scale(1.12); /* hides the blur's soft edges */
+}
+
+.section-bg--ph .section-bg-img {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.section-bg--ph .section-bg-img.is-loaded {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .section-bg--ph::before {
+    background-image: var(--section-ph-mobile, var(--section-ph));
+  }
+  /* The grain blends (mix-blend-mode) with the zooming photo under it, so a phone re-blends the
+     whole screen every frame. At phone size the grain is barely visible, so phones skip it. */
+  .section-grain {
+    display: none;
+  }
+}
+
 .section-bg::after {
   content: '';
   position: absolute;

@@ -289,17 +289,47 @@
 /* ----- phones: portrait photo, all five members fit the width; faces sit ~63–75%
    down, so the logo goes over the ceiling and the button over the shirts ----- */
 @media (max-width: 768px) {
+  /* The photo fills the screen's height exactly, so object-position can't move it; it slides up
+     instead (scaling it would crop the outer members), centring the faces between the tagline and
+     the next-show card. The strip it leaves at the bottom sits under the fade's solid end (92%). */
+  .home-section {
+    --home-photo-shift: 5svh;
+  }
   .home-section .section-bg-img {
     object-position: center 60% !important;
+    top: calc(-1 * var(--home-photo-shift));
   }
   .home-section .section-bg::after {
     background:
-      linear-gradient(to bottom, rgba(5, 5, 6, 0.7) 0%, rgba(5, 5, 6, 0.2) 40%, transparent 55%, rgba(5, 5, 6, 0.6) 86%, var(--bg) 100%);
+      linear-gradient(to bottom, rgba(5, 5, 6, 0.7) 0%, rgba(5, 5, 6, 0.2) 40%, transparent 55%, rgba(5, 5, 6, 0.6) 80%, var(--bg) 92%);
   }
   .home-logo {
     width: min(78vw, 360px);
     min-width: 0;
+    /* Same intro without the animated blur: blurring a large image every frame stutters on phones */
+    animation-name: homeLogoInLite;
   }
+}
+
+/* Taller phones (iPhone 12 and later, most Androids): the faces sit lower, so a bigger shift */
+@media (max-width: 768px) and (max-aspect-ratio: 1/2) {
+  .home-section {
+    --home-photo-shift: 7.5svh;
+  }
+}
+
+@keyframes homeLogoInLite {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 768px) {
   .home-layout {
     padding-top: clamp(var(--sp-6), 7svh, 4rem);
     padding-bottom: clamp(var(--sp-8), 6svh, var(--sp-12));
