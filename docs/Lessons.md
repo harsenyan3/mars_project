@@ -10,6 +10,14 @@ Each entry follows this format:
 
 ---
 
+### 2026-12-14 — The contact form died silently when Google revoked EmailJS's Gmail access
+**What happened:** Every message failed with a generic alert. EmailJS's real error only showed when called from the site's own origin: a request with the real service and user IDs but a *fake* template ID answered "template not found" (so the account and service were fine, and nothing was sent), and one labelled real send answered `412 Gmail_API: Invalid grant. Please reconnect your Gmail account`. Nobody knew until a band member tried the form.
+**Rule:** Anything that sends mail through a personal Gmail can lose its grant without warning. The contact backend now keeps a database copy, reports auto-reply failures in the band's copy of each message, and checks the Gmail login daily with an alert sent through a different provider (Resend). Diagnose third-party send failures by reading the provider's response body, not the UI's generic message.
+
+### 2026-12-14 — Supabase secret keys: same value in apikey and Authorization
+**What happened:** Supabase's newer `sb_secret_…` keys aren't JWTs, so `Authorization: Bearer <key>` alone is rejected as an invalid JWT, while some clients copy the key there automatically.
+**Rule:** Send the key in `apikey`, and if you also send `Authorization`, give it exactly the same value (Supabase accepts that for both the new keys and the legacy service-role JWT). `api/_lib/supabase.ts` does this.
+
 ### 2026-12-14 — Classes added from JS vanish when React re-renders
 **What happened:** The Home cursor effect added `is-interactive` to the `<section>` with `classList.add`. `Section` re-renders when its `is-live` state flips, React rewrote `className`, and the class (with the darker photo and parallax) silently disappeared.
 **Rule:** Never `classList.add` on an element React renders a `className` for. Use a `data-*` attribute (React leaves unmanaged attributes alone) or put the class in the JSX. Inline CSS variables via `style.setProperty` are safe only on elements without a React `style` prop.

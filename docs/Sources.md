@@ -14,7 +14,10 @@ External material the project relies on or was shaped by. Add an entry when you 
 
 | Service | Notes |
 |---|---|
-| [EmailJS](https://www.emailjs.com/docs/rest-api/send/) — REST `POST /api/v1.0/email/send` | Contact form delivery. IDs in `src/config/emailjs.ts` are public by design. |
+| [Resend](https://resend.com/docs/api-reference/emails/send-email) — REST `POST /emails`, `GET /domains` | Band notifications and alert emails. `onboarding@resend.dev` only delivers to the account's own address ([403 note](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)); free plan 100/day, 3,000/month ([quotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits)). |
+| [Supabase](https://supabase.com/docs/guides/api) — PostgREST | `contact_messages` storage. Secret keys go in `apikey` ([API keys](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys)); free projects pause after ~7 days idle ([pausing](https://supabase.com/docs/guides/platform/free-project-pausing)). |
+| Gmail SMTP with an [app password](https://support.google.com/accounts/answer/185833) | Auto-replies from marsprojectatl@gmail.com. Revoked whenever the account password changes. |
+| ~~EmailJS~~ | Contact form delivery until Dec 2026; removed after Google revoked its Gmail grant (`412 Gmail_API: Invalid grant`). |
 | [Google Fonts](https://fonts.google.com/) — [Unbounded](https://fonts.google.com/specimen/Unbounded), [Manrope](https://fonts.google.com/specimen/Manrope), [Roboto Mono](https://fonts.google.com/specimen/Roboto+Mono) | Display, body and technical-text fonts, one `<link>` in `index.html`. (Rockybilly from cdnfonts.com, Bebas Neue and Space Grotesk were removed in the Dec 2026 redesign.) |
 
 ## Tooling & libraries
@@ -22,7 +25,8 @@ External material the project relies on or was shaped by. Add an entry when you 
 | Package | Docs |
 |---|---|
 | Node.js 24 LTS | [Release schedule](https://nodejs.org/en/about/previous-releases) |
-| Vercel | [Supported Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [vercel.json reference](https://vercel.com/docs/project-configuration) |
+| Vercel | [Supported Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions), [vercel.json reference](https://vercel.com/docs/project-configuration), [Functions (Node.js runtime)](https://vercel.com/docs/functions/runtimes/node-js), [Cron jobs](https://vercel.com/docs/cron-jobs) |
+| nodemailer 10 | [nodemailer.com](https://nodemailer.com/) — SMTP transport, `verify()` |
 | React 19 | [react.dev](https://react.dev/) — [ref as a prop](https://react.dev/blog/2024/12/05/react-19#ref-as-a-prop) (why there's no `forwardRef`) |
 | Vite 8 | [vite.dev](https://vite.dev/) |
 | Vitest 5 | [vitest.dev](https://vitest.dev/) |
