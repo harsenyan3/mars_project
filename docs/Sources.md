@@ -40,6 +40,14 @@ External material the project relies on or was shaped by. Add an entry when you 
 | lucide-react 1.x | [lucide.dev](https://lucide.dev/) (no brand icons in v1; Instagram/TikTok are custom SVGs) |
 | GitHub Actions | [actions/checkout](https://github.com/actions/checkout), [actions/setup-node](https://github.com/actions/setup-node) (both v7) |
 
+## Security advisories resolved (2026-12-15 `npm audit fix`)
+
+Dev-only (lint tooling), lockfile bump alone: semver 6.3.1 → 6.3.2 (via eslint-plugin-react-hooks → @babel/core). Flagged by CI's audit job on PR #17, a docs-only change.
+
+| Package | Advisories |
+|---|---|
+| semver 6.0.0 – 6.3.1 (via @babel/core), moderate | [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
+
 ## Security advisories resolved (2026-12-14 `npm audit fix`)
 
 All dev-only (lint tooling), fixed by lockfile bumps alone: eslint 10.13.0 → 10.17.0, typescript-eslint 8.72.1 → 8.76.0, cross-spawn 7.0.6 → 7.1.2, minimatch 10.2.6 → 11.0.13.
