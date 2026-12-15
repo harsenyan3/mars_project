@@ -13,7 +13,8 @@ interface NavbarProps {
 export function Navbar({ activeSection, onNavigate, mobileMenuOpen, onToggleMobileMenu }: NavbarProps) {
   // On Home the big centered logo is the only one on screen; the nav logo fades
   // in once you scroll past it. Its slot keeps its width so nothing shifts.
-  const logoHidden = activeSection === 'home' && !mobileMenuOpen;
+  // While the phone menu is open, the menu panel shows its own logo instead.
+  const logoHidden = activeSection === 'home' || mobileMenuOpen;
 
   return (
     <nav className={`navbar ${mobileMenuOpen ? 'is-menu-open' : ''}`} aria-label="Main">

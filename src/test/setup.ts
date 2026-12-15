@@ -41,3 +41,6 @@ if (hasWindow) Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: () => false,
   }),
 });
+
+// Nor scrollIntoView, which every nav link, the menu and "See shows" call to move between sections.
+if (hasWindow) Element.prototype.scrollIntoView = () => undefined;

@@ -126,11 +126,12 @@ src/
       SocialLinks.tsx/.css   renders data/socials.ts; variant 'icons' (chamfered squares) | 'pills' (icon + handle)
       SuccessFlash.tsx/.css  full-screen "message sent" HUD overlay (decoding status, 2s countdown bar)
     layout/
-      Navbar.tsx/.css        fixed, always-transparent top nav (logo hidden on Home, NavLinks, two-line HUD
+      Navbar.tsx/.css        fixed, always-transparent top nav (logo hidden on Home and while the phone menu is open, NavLinks, two-line HUD
                               menu icon <768px that morphs into ×). z-index above MobileMenu so the icon closes it.
       NavLinks.tsx/.css      the section links: hover = underline grows in; active = vermilion + a bracket marker
                               that slides between items (row). Column (mobile) = numbered, staggered items.
-      MobileMenu.tsx/.css    side panel revealed by clip-path from the icon's corner; Escape closes
+      MobileMenu.tsx/.css    side panel revealed by clip-path from the icon's corner, with its own logo in its top bar
+                              (level with the close icon; tapping it goes Home); Escape closes
       Footer.tsx/.css        4-column footer (brand + Book, next show, explore, contact/follow) + centered copyright
                               bar. ≤768px: collapsible rows (FooterGroup, grid-rows 0fr→1fr animation)
 
@@ -151,8 +152,11 @@ src/
                               page's load event; smaller screens get SocialLinks icon buttons under the tagline instead.
     Shows/                   Shows (bracketed tour board with mono header/footer strips), ConcertRow (DateBadge ·
                               city/venue · tickets or a chamfered tag), ShowsEmptyState
-    About/                   About (story panel + members over the generated planet, slow "approach" zoom), MemberCarousel (3×2 grid on desktop; centered carousel
-                              with arrows on mobile, selected = tile nearest the scroll center), MemberTile
+    About/                   About (story panel + members over the generated planet, slow "approach" zoom), MemberCarousel (3×2 grid on desktop; centered circular carousel
+                              with arrows on mobile, selected = tile nearest the scroll center. It loops by drawing the
+                              members three times (outer copies aria-hidden, display:none on desktop), opening on the
+                              middle copy, and jumping back to the middle copy once a swipe settles: utils/carousel.ts),
+                              MemberTile
     Contact/                 Contact, ContactMethods, ContactForm. Contact calls useContactForm() and renders
                               SuccessFlash *outside* its Section, so the fixed overlay isn't trapped in the
                               section's stacking context.
@@ -206,12 +210,12 @@ public/                      served verbatim at the site root: favicon.png, appl
   - **Roboto Mono** (`--font-mono`): small grey technical text.
   - All from Google Fonts in one `<link>`. Rockybilly, Bebas Neue and Space Grotesk are gone.
 - **Brand colors:** logo vermilion `#c8270e` (`--red`, 3.6:1 on black: large text, fills, lines), `--red-bright` `#e8452a` for small red text (AA), `--red-deep` for pressed, on near-black `--bg` `#050506`.
-- Mobile breakpoint is 768px (nav collapses to the HUD menu icon; footer collapses to rows; About heading centers and members become a centered carousel with arrows; Contact methods collapse to an icon row). A secondary breakpoint at 480px tightens the gutter.
+- Mobile breakpoint is 768px (nav collapses to the HUD menu icon; footer collapses to rows; About heading centers and members become a centered, looping carousel with arrows; Contact methods collapse to an icon row). A secondary breakpoint at 480px tightens the gutter.
 
 ## Known follow-ups / things to be aware of
 
 - **Security (handled 2026-08-27, verify it stayed fixed):** `src/token.txt` used to contain what looked like a live GitHub personal access token, committed to git history. It's been deleted and `.gitignore`d. The token itself still needs revoking on GitHub (Settings → Developer settings → tokens) if that hasn't happened; deleting the file doesn't remove it from past commits.
 - **Image weight (2026-12-15, see requirement Q-8):** the phone landing downloads ~0.5 MB (was 1.8 MB). `index.html` preloads the Home photo (one per breakpoint) and logo, and paints the blurred placeholder before the script runs; keep those paths in step with the imports in `Home.tsx`. The desktop `shows-bg.webp` (~530 KB) is the heaviest file. `home-hero` (1448×1086) is soft on big screens; a ≥2400px replacement from the band would help.
-- Tests: App smoke tests (home heading + "See shows", full footer, landing IG/TikTok buttons); unit tests for `formatPhone`, `concertDates`, `scramble`, `socialEmbeds` and `contactValidation`; `SocialVideos` (desktop only, loads after the page); `Section` (photo loading priority, placeholder, fade-in); `useContactForm`; and the whole contact backend in `api/_tests/` (endpoint outcomes, spam rules, rate limits, Supabase/Resend/Gmail calls, cron + health). No coverage of scroll spy yet.
+- Tests: App smoke tests (home heading + "See shows", full footer, landing IG/TikTok buttons); unit tests for `formatPhone`, `concertDates`, `scramble`, `socialEmbeds` and `contactValidation`; `SocialVideos` (desktop only, loads after the page); `Section` (photo loading priority, placeholder, fade-in); `MemberCarousel` loop copies + `utils/carousel`; the phone menu's logo; `useContactForm`; and the whole contact backend in `api/_tests/` (endpoint outcomes, spam rules, rate limits, Supabase/Resend/Gmail calls, cron + health). No coverage of scroll spy yet.
 - **Contact backend setup (band, outside the repo):** Gmail 2-Step Verification + app password; a Resend account on the band Gmail with a full-access key; a Supabase project with `supabase/migrations/*.sql` run once; the env vars above in Vercel; `HEALTH_CHECK_SECRET` in GitHub Actions secrets. Until the Vercel vars are set, the form answers with an error, so set them before merging and test on the PR preview.
 - No router: adding a second real page (press kit, blog) means pulling in `react-router` rather than extending the section pattern.

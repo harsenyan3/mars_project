@@ -55,8 +55,8 @@ export function ContactForm({
               type="text"
               name="name"
               autoComplete="name"
-              placeholder="Your Name"
-              aria-label="Your name"
+              placeholder="Your Name/Org/Venue"
+              aria-label="Your name, organization or venue"
               value={formData.name}
               onChange={(e) => onFieldChange('name', e.target.value)}
               className="form-field"
