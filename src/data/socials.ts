@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { Link } from 'lucide-react';
 import { InstagramIcon, TikTokIcon } from '../components/common/SocialIcons';
+import { SOCIAL } from './site';
 
 export interface SocialLink {
   key: string;
@@ -14,22 +15,22 @@ export const socialLinks: SocialLink[] = [
   {
     key: 'instagram',
     label: 'Instagram',
-    handle: '@marsprojectatl',
-    href: 'https://instagram.com/marsprojectatl',
+    handle: SOCIAL.instagram.handle,
+    href: SOCIAL.instagram.href,
     Icon: InstagramIcon,
   },
   {
     key: 'tiktok',
     label: 'TikTok',
-    handle: '@marsprojectatl',
-    href: 'https://tiktok.com/@marsprojectatl',
+    handle: SOCIAL.tiktok.handle,
+    href: SOCIAL.tiktok.href,
     Icon: TikTokIcon,
   },
   {
     key: 'links',
     label: 'All Links',
     handle: 'All Links',
-    href: 'https://linktr.ee/marsprojectatl',
+    href: SOCIAL.linktree.href,
     Icon: Link,
   },
 ];

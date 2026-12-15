@@ -1,8 +1,9 @@
 import type { ComponentType } from 'react';
 import { Mail } from 'lucide-react';
 import { InstagramIcon } from '../components/common/SocialIcons';
+import { CONTACT_EMAIL, SOCIAL } from './site';
 
-export const CONTACT_EMAIL = 'marsprojectatl@gmail.com';
+export { CONTACT_EMAIL };
 
 export interface ContactMethod {
   key: string;
@@ -18,8 +19,8 @@ export const contactMethods: ContactMethod[] = [
   {
     key: 'instagram',
     label: 'Instagram',
-    value: '@marsprojectatl',
-    href: 'https://instagram.com/marsprojectatl',
+    value: SOCIAL.instagram.handle,
+    href: SOCIAL.instagram.href,
     external: true,
     Icon: InstagramIcon,
   },
