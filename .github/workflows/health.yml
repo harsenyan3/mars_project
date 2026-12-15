@@ -1,0 +1,38 @@
+name: Health
+
+# Backup alert for the contact form: calls the live site's /api/health, which checks Supabase,
+# the Gmail login (auto-replies) and the Resend key. A failure turns this run red, and GitHub
+# emails whoever last edited this schedule. The main alert is the daily Vercel cron
+# (/api/cron/daily), which emails the band directly.
+#
+# Caveat: GitHub disables scheduled workflows in public repos after 60 days without repo
+# activity. Re-enable it from the Actions tab if that happens.
+
+on:
+  schedule:
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    name: Contact form services
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: ${{ vars.SITE_URL || 'https://marsprojectwebsitev10.vercel.app' }}
+      HEALTH_CHECK_SECRET: ${{ secrets.HEALTH_CHECK_SECRET }}
+    steps:
+      - name: Check /api/health
+        run: |
+          if [ -z "$HEALTH_CHECK_SECRET" ]; then
+            echo "::error::HEALTH_CHECK_SECRET is not set in the repo's Actions secrets"
+            exit 1
+          fi
+          code=$(curl -sS -o body.json -w '%{http_code}' -H "Authorization: Bearer $HEALTH_CHECK_SECRET" "$SITE_URL/api/health")
+          cat body.json; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::Contact form health check failed (HTTP $code). See the body above for which service broke."
+            exit 1
+          fi

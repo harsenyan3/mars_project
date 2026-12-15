@@ -3,5 +3,6 @@
   "framework": "vite",
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
-  "outputDirectory": "build"
+  "outputDirectory": "build",
+  "crons": [{ "path": "/api/cron/daily", "schedule": "0 14 * * *" }]
 }
