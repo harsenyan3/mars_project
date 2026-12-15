@@ -17,8 +17,8 @@ External material the project relies on or was shaped by. Add an entry when you 
 | [Resend](https://resend.com/docs/api-reference/emails/send-email) — REST `POST /emails`, `GET /domains` | Band notifications and alert emails. `onboarding@resend.dev` only delivers to the account's own address ([403 note](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain)); free plan 100/day, 3,000/month ([quotas](https://resend.com/docs/knowledge-base/account-quotas-and-limits)). |
 | [Supabase](https://supabase.com/docs/guides/api) — PostgREST | `contact_messages` storage. Secret keys go in `apikey` ([API keys](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys)); free projects pause after ~7 days idle ([pausing](https://supabase.com/docs/guides/platform/free-project-pausing)). |
 | Gmail SMTP with an [app password](https://support.google.com/accounts/answer/185833) | Auto-replies from marsprojectatl@gmail.com. Revoked whenever the account password changes. |
-| [Vercel Web Analytics](https://vercel.com/docs/analytics/quickstart) — `@vercel/analytics`, `<Analytics />` from `@vercel/analytics/react` in `App.tsx` (Dec 2026) | Page views and visitors, cookieless, no consent banner needed. Collects only on the deployed site, and only once Analytics is enabled in the Vercel project. |
-| [Vercel Speed Insights](https://vercel.com/docs/speed-insights/quickstart) — `@vercel/speed-insights`, `<SpeedInsights />` from `@vercel/speed-insights/react` in `App.tsx` (Dec 2026) | Core Web Vitals from real visitors (LCP, INP, CLS, FCP, TTFB). Collects only on the deployed site, and only once Speed Insights is enabled in the Vercel project. |
+| [Vercel Web Analytics](https://vercel.com/docs/analytics/quickstart) — `@vercel/analytics`, `<Analytics />` from `@vercel/analytics/react` in `App.tsx` (Dec 2026) | Page views and visitors, cookieless, no consent banner needed. Collects only on the deployed site, and only once Analytics is enabled in the Vercel dashboard (Analytics → project → Enable; takes effect from the next deployment). |
+| [Vercel Speed Insights](https://vercel.com/docs/speed-insights/quickstart) — `@vercel/speed-insights`, `<SpeedInsights />` from `@vercel/speed-insights/react` in `App.tsx` (Dec 2026) | Core Web Vitals from real visitors (LCP, INP, CLS, FCP, TTFB). Collects only on the deployed site; no dashboard switch, the deployed component turns it on. Free on Hobby up to 10,000 events per 30 days. |
 | ~~EmailJS~~ | Contact form delivery until Dec 2026; removed after Google revoked its Gmail grant (`412 Gmail_API: Invalid grant`). |
 | [Google Fonts](https://fonts.google.com/) — [Unbounded](https://fonts.google.com/specimen/Unbounded), [Manrope](https://fonts.google.com/specimen/Manrope), [Roboto Mono](https://fonts.google.com/specimen/Roboto+Mono) | Display, body and technical-text fonts, one `<link>` in `index.html`. (Rockybilly from cdnfonts.com, Bebas Neue and Space Grotesk were removed in the Dec 2026 redesign.) |
 
@@ -39,6 +39,14 @@ External material the project relies on or was shaped by. Add an entry when you 
 | eslint-plugin-react-hooks | [Rules](https://react.dev/reference/eslint-plugin-react-hooks) |
 | lucide-react 1.x | [lucide.dev](https://lucide.dev/) (no brand icons in v1; Instagram/TikTok are custom SVGs) |
 | GitHub Actions | [actions/checkout](https://github.com/actions/checkout), [actions/setup-node](https://github.com/actions/setup-node) (both v7) |
+
+## Security advisories resolved (2026-12-15 `npm audit fix`)
+
+Dev-only (lint tooling), lockfile bump alone: semver 6.3.1 → 6.3.2 (via eslint-plugin-react-hooks → @babel/core). Flagged by CI's audit job on PR #17, a docs-only change.
+
+| Package | Advisories |
+|---|---|
+| semver 6.0.0 – 6.3.1 (via @babel/core), moderate | [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) |
 
 ## Security advisories resolved (2026-12-14 `npm audit fix`)
 
