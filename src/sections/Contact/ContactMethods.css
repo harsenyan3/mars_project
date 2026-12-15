@@ -1,56 +1,46 @@
-.contact-methods {
+.contact-methods.panel {
   display: flex;
   flex-direction: column;
-}
-
-.contact-methods-follow {
-  margin-top: auto;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--hairline);
-}
-
-.contact-methods-follow .glass-title {
-  margin-bottom: 0.75rem;
 }
 
 .contact-methods-list {
   display: flex;
-  margin-bottom: 1.25rem;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-5);
 }
 
 .contact-method {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.7rem;
-  margin: 0 -0.7rem;
-  border-radius: var(--radius-md);
+  gap: var(--sp-4);
+  padding: var(--sp-2);
+  margin: 0 calc(-1 * var(--sp-2));
   color: inherit;
   text-decoration: none;
-  transition: background 0.3s ease;
+  transition: background var(--dur-med) ease;
 }
 
 .contact-method:hover {
-  background: var(--glass-bg);
+  background: var(--surface-raised);
 }
 
+/* Chamfered square icon, like the buttons */
 .contact-method-icon {
+  --ch: var(--chamfer-sm);
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-highlight);
-  color: var(--red);
+  background: var(--red-wash);
+  box-shadow: inset 0 0 0 1px rgba(200, 39, 14, 0.45);
+  clip-path: polygon(var(--ch) 0, 100% 0, 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, 0 100%, 0 var(--ch));
+  color: var(--red-bright);
   transition:
-    background 0.3s ease,
-    color 0.3s ease;
+    background var(--dur-med) ease,
+    color var(--dur-med) ease;
 }
 
 .contact-method:hover .contact-method-icon {
@@ -59,8 +49,8 @@
 }
 
 .contact-method-svg {
-  width: 20px;
-  height: 20px;
+  width: var(--icon);
+  height: var(--icon);
 }
 
 .contact-method-text {
@@ -70,22 +60,33 @@
 }
 
 .contact-method-label {
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text-faint);
 }
 
 .contact-method-value {
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
   font-weight: 500;
   color: var(--text-strong);
   overflow-wrap: anywhere;
 }
 
-/* Mobile: collapse to a single row of round icon buttons (names stay in aria-label) */
+.contact-methods-follow {
+  margin-top: auto;
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--hairline);
+}
+
+.contact-methods-follow-label {
+  margin-bottom: var(--sp-3);
+}
+
+/* Mobile: collapse to a single row of icon buttons (names stay in aria-label) */
 @media (max-width: 768px) {
-  .contact-methods.glass-panel {
+  .contact-methods.panel {
     padding: 0;
     border: none;
     background: none;
@@ -93,7 +94,9 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .contact-methods .glass-title,
+  .contact-methods.panel::before,
+  .contact-methods > .brk,
+  .contact-methods .contact-panel-label,
   .contact-methods-follow,
   .contact-method-text {
     display: none;
@@ -102,7 +105,7 @@
     margin-bottom: 0;
     flex-direction: row;
     justify-content: center;
-    gap: 1rem;
+    gap: var(--sp-4);
   }
   .contact-method {
     padding: 0;

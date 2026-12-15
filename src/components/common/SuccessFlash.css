@@ -5,55 +5,97 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  padding: var(--gutter);
+  background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   animation: fadeIn 0.3s ease;
 }
 
 .success-message {
+  position: relative;
+  min-width: min(100%, 360px);
   text-align: center;
-  padding: 2.5rem 3rem;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-tint);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
-  animation: scaleIn 0.5s var(--ease);
+  padding: var(--sp-10) var(--sp-12) var(--sp-8);
+  border: 1px solid var(--hairline);
+  background: var(--surface-solid);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  animation: successIn 0.5s var(--ease);
+  --reveal-delay: 0.1s;
 }
 
-.success-icon {
-  width: 72px;
-  height: 72px;
-  margin: 0 auto 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  font-size: 2.2rem;
-  background: var(--red);
-  box-shadow: 0 0 40px rgba(239, 68, 68, 0.55);
+@keyframes successIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.success-message h3 {
-  font-family: var(--font-label);
-  font-weight: 400;
-  font-size: 2.75rem;
-  letter-spacing: 0.1em;
-  margin-bottom: 0.4rem;
+/* Brackets lock on from far out */
+.success-message .brk--tl {
+  animation: successBrkTl 0.7s var(--ease) 0.1s both;
 }
 
-.success-message p {
-  font-size: 1.1rem;
+.success-message .brk--br {
+  animation: successBrkBr 0.7s var(--ease) 0.1s both;
+}
+
+@keyframes successBrkTl {
+  from {
+    opacity: 0;
+    transform: translate(-28px, -28px);
+  }
+}
+
+@keyframes successBrkBr {
+  from {
+    opacity: 0;
+    transform: translate(28px, 28px);
+  }
+}
+
+.success-status {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  color: var(--red-bright);
+  margin-bottom: var(--sp-3);
+}
+
+.success-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-xl);
+  text-transform: uppercase;
+  color: var(--text-strong);
+  margin-bottom: var(--sp-2);
+}
+
+.success-text {
   color: var(--text-muted);
 }
 
-@keyframes scaleIn {
+/* Countdown bar: drains over the ~2s the confirmation stays up */
+.success-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--red);
+  transform-origin: left;
+  animation: successDrain 2s linear both;
+}
+
+@keyframes successDrain {
   from {
-    transform: scale(0.85);
-    opacity: 0;
+    transform: scaleX(1);
   }
   to {
-    transform: scale(1);
-    opacity: 1;
+    transform: scaleX(0);
   }
 }

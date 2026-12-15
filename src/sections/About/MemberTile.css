@@ -1,52 +1,90 @@
 .member-tile {
   position: relative;
   aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  background: var(--glass-bg);
+  border: 1px solid var(--hairline);
+  background: var(--surface-solid);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transition: border-color var(--dur-med) ease;
 }
 
+.member-tile-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* All six photos share one grade (cooler, a touch desaturated); full colour on hover */
 .member-tile-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  filter: grayscale(25%);
+  filter: grayscale(35%) contrast(1.06) brightness(0.92);
   transition:
-    transform 0.6s var(--ease),
+    transform 0.7s var(--ease),
     filter 0.6s ease;
 }
 
-.member-tile:hover .member-tile-img {
-  transform: scale(1.06);
-  filter: grayscale(0%);
+/* Scan line: sweeps the photo once on hover */
+.member-tile-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 30%;
+  background: linear-gradient(to bottom, transparent, rgba(200, 39, 14, 0.18) 85%, rgba(232, 69, 42, 0.9) 100%);
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* Glass caption floating over the bottom of the photo */
+.member-tile:hover {
+  border-color: rgba(200, 39, 14, 0.55);
+}
+
+.member-tile:hover .member-tile-img {
+  transform: scale(1.05);
+  filter: none;
+}
+
+.member-tile:hover .member-tile-scan {
+  animation: memberScan 0.9s var(--ease-snap) 1;
+}
+
+@keyframes memberScan {
+  0% {
+    transform: translateY(-110%);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(340%);
+    opacity: 0;
+  }
+}
+
+/* HUD caption strip along the bottom of the photo */
 .member-tile-caption {
   position: absolute;
-  left: 0.5rem;
-  right: 0.5rem;
-  bottom: 0.5rem;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  padding: 0.5rem 0.7rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--glass-border);
-  /* Darker than --glass-tint: bright photos would otherwise wash the caption out */
-  background: rgba(8, 8, 10, 0.72);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-highlight);
+  gap: 2px;
+  padding: var(--sp-6) var(--sp-3) var(--sp-3);
+  background: linear-gradient(to top, rgba(5, 5, 6, 0.92) 30%, rgba(5, 5, 6, 0.6) 70%, transparent);
 }
 
 .member-tile-name {
-  font-family: var(--font-label);
-  font-size: 1.1rem;
-  letter-spacing: 0.05em;
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
   color: var(--text-strong);
   white-space: nowrap;
   overflow: hidden;
@@ -54,9 +92,11 @@
 }
 
 .member-tile-role {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #f87171;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--red-bright);
 }
 
 /* Short laptop screens: square tiles keep the 3×2 grid inside one screen */
@@ -69,19 +109,8 @@
 @media (max-width: 768px) {
   .member-tile {
     aspect-ratio: 3 / 4;
-    border-radius: var(--radius-md);
   }
   .member-tile-caption {
-    left: 0.35rem;
-    right: 0.35rem;
-    bottom: 0.35rem;
-    padding: 0.35rem 0.5rem;
-    border-radius: 0.6rem;
-  }
-  .member-tile-name {
-    font-size: 0.95rem;
-  }
-  .member-tile-role {
-    font-size: 0.68rem;
+    padding: var(--sp-5) var(--sp-2) var(--sp-2);
   }
 }

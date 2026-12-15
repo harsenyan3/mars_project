@@ -2,7 +2,7 @@ import { socialLinks } from '../../data/socials';
 import './SocialLinks.css';
 
 interface SocialLinksProps {
-  /** 'icons': round glass icon buttons. 'pills': icon + handle. */
+  /** 'icons': square chamfered icon buttons. 'pills': icon + handle. */
   variant: 'icons' | 'pills';
   className?: string;
 }

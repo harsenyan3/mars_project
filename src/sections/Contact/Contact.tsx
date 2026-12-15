@@ -19,8 +19,8 @@ export function Contact({ ref }: ContactProps) {
     <>
       <Section ref={ref} id="contact" variant="plain" className="contact-section">
         <AnimatedSection>
-          <SectionTitle subtitle="Wanna know something else?">
-            Interested in Bookings?
+          <SectionTitle eyebrow="04 // Booking" subtitle="Wanna know something else?">
+            Interested in bookings?
           </SectionTitle>
         </AnimatedSection>
         <div className="contact-grid">

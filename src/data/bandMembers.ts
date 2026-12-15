@@ -1,10 +1,10 @@
 import { BandMember } from '../types';
-import hayk from '../assets/images/band/hayk.png';
+import hayk from '../assets/images/band/hayk.jpg';
 import will from '../assets/images/band/will.jpg';
-import chuck from '../assets/images/band/chuck.jpeg';
-import mombay from '../assets/images/band/mombay.jpeg';
-import jack from '../assets/images/band/jack.jpeg';
-import dom from '../assets/images/band/dom.png';
+import chuck from '../assets/images/band/chuck.jpg';
+import mombay from '../assets/images/band/mombay.jpg';
+import jack from '../assets/images/band/jack.jpg';
+import dom from '../assets/images/band/dom.jpg';
 
 export const bandMembers: BandMember[] = [
   { name: 'Hayk Arsenyan', role: 'Lead Singer', image: hayk },

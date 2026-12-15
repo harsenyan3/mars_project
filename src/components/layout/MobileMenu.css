@@ -2,62 +2,47 @@
   position: fixed;
   inset: 0;
   z-index: 2000;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.5);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   animation: fadeIn 0.3s ease;
 }
 
-/* Floating glass sheet */
+/* Opens as a circle growing out of the menu icon's corner */
 .mobile-menu {
   position: fixed;
-  top: 0.75rem;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  width: min(78vw, 300px);
+  top: var(--sp-2);
+  right: var(--sp-2);
+  bottom: var(--sp-2);
+  width: min(84vw, 340px);
   display: flex;
   flex-direction: column;
-  padding: 2rem 1.75rem;
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-tint);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: var(--glass-highlight), 0 30px 80px rgba(0, 0, 0, 0.6);
-  animation: sheetIn 0.5s var(--ease);
+  padding: calc(var(--nav-h) + var(--sp-2)) var(--sp-6) var(--sp-6);
+  border: 1px solid var(--hairline);
+  background: linear-gradient(170deg, rgba(18, 18, 22, 0.97), rgba(6, 6, 8, 0.97));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  animation: menuReveal 0.6s var(--ease) both;
 }
 
-@keyframes sheetIn {
+@keyframes menuReveal {
   from {
-    transform: translateX(110%);
+    clip-path: circle(0 at calc(100% - 2rem) 2rem);
   }
   to {
-    transform: translateX(0);
+    clip-path: circle(150% at calc(100% - 2rem) 2rem);
   }
 }
 
-.mobile-menu-close {
-  align-self: flex-end;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  color: var(--text);
-  font-size: 1rem;
-  cursor: pointer;
-  transition: color 0.3s, background 0.3s;
-}
-
-.mobile-menu-close:hover {
-  color: var(--red);
-  background: var(--glass-bg-strong);
-}
-
-.mobile-menu-links {
-  margin-top: 2.5rem;
+.mobile-menu-meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  color: var(--text-faint);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .mobile-menu-socials {
   margin-top: auto;
+  padding-top: var(--sp-6);
 }

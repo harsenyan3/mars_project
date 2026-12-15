@@ -10,7 +10,19 @@ Each entry follows this format:
 
 ---
 
-### 2026-10-28 — Rockybilly's swashes overflow their glyph box
+### 2026-12-14 — Classes added from JS vanish when React re-renders
+**What happened:** The Home cursor effect added `is-interactive` to the `<section>` with `classList.add`. `Section` re-renders when its `is-live` state flips, React rewrote `className`, and the class (with the darker photo and parallax) silently disappeared.
+**Rule:** Never `classList.add` on an element React renders a `className` for. Use a `data-*` attribute (React leaves unmanaged attributes alone) or put the class in the JSX. Inline CSS variables via `style.setProperty` are safe only on elements without a React `style` prop.
+
+### 2026-12-14 — `clip-path` clips focus outlines (chamfered buttons)
+**What happened:** The mission-control buttons cut their corners with `clip-path`. That also clips `outline`, so keyboard focus became invisible.
+**Rule:** On anything with `clip-path`, draw focus *inside* the shape: `box-shadow: inset 0 0 0 2px …` (see `Button.css`), or recolor the element. Check focus with Tab after adding a clipped shape.
+
+### 2026-12-14 — Screenshot checks need the intro animations finished
+**What happened:** Section labels decode and titles wipe in when scrolled into view, so screenshots taken right after `scrollIntoView()` caught half-scrambled text.
+**Rule:** When verifying layout over CDP, wait ~1.8 s after scrolling (and ~3 s after load for Home's intro) before capturing. The script used for the Dec 2026 redesign drove Chrome over `--remote-debugging-port` with Node 24's built-in `WebSocket`, so no Playwright install was needed.
+
+### 2026-10-28 — Rockybilly's swashes overflow their glyph box _(historical: Rockybilly was removed in Dec 2026)_
 **What happened:** Headings set in Rockybilly with a normal `line-height` (~1.1) overlapped the small label above them and the text below. The font's swashes reach about 1em above and below the baseline.
 **Rule:** Keep `.section-title` at `line-height: 1.8`, and don't put small labels ("eyebrows") right above or below a Rockybilly heading. Size headings with `clamp()`, at most ~2.75rem.
 
@@ -34,7 +46,7 @@ Each entry follows this format:
 **What happened:** To get the strict photo/plain alternation the redesign asked for, the Shows background photo was dropped. The band liked that photo and asked for it back.
 **Rule:** When a new design rule conflicts with something already on the site (a photo, a section, an effect), keep the existing thing and ask, rather than quietly removing it. Mention the trade-off in the summary.
 
-### 2026-10-28 — Rockybilly's visual middle isn't the line box's middle
+### 2026-10-28 — Rockybilly's visual middle isn't the line box's middle _(historical)_
 **What happened:** To make the About heading straddle the card edge, the first try pulled it up by half its 1.8em line box (`-0.9em`). The edge ended up cutting the lettering about 70% of the way down, which looked accidental.
 **Rule:** The glyphs ride high in their line box, so measure; don't compute. `margin-top: -0.45em` centres the lettering on an edge. Check with a screenshot at desktop and mobile sizes.
 
@@ -66,7 +78,7 @@ Each entry follows this format:
 **What happened:** Screenshotting `http://localhost:4173/#shows` always showed Home. The browser jumps to the anchor before React has rendered the section.
 **Rule:** Drive Chrome over the DevTools protocol instead: load the page, run `element.scrollIntoView()`, wait, then capture. Measure `section.offsetHeight` against `innerHeight` to confirm the one-screen requirement (LAY-1).
 
-### 2026-10-28 — Logo transparency matters for generated assets
+### 2026-10-28 — Logo transparency matters for generated assets _(Dec 2026: `sips --cropToHeightWidth H W --cropOffset Y X` in one call did honor the offset for the member-photo crops; still check the output)_
 **What happened:** Icons cropped from `logo.png` came out nearly blank on black, because its outlines are black on transparency. Also, `sips --cropOffset` was ignored and the crop came from the centre.
 **Rule:** Use `logo-inverted.png` (red outlines) for anything on a dark background. Use Pillow (`python3 -I`) for precise crops.
 

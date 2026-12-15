@@ -1,7 +1,8 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useCallback, useRef, useState, type RefObject } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { MobileMenu } from './components/layout/MobileMenu';
 import { Footer } from './components/layout/Footer';
+import { SectionRail } from './components/layout/SectionRail';
 import { Home } from './sections/Home/Home';
 import { Shows } from './sections/Shows/Shows';
 import { About } from './sections/About/About';
@@ -23,6 +24,8 @@ function App() {
 
   const activeSection = useScrollSpy(sectionRefs);
 
+  const closeMenu = useCallback(() => setMobileMenuOpen(false), []);
+
   const scrollTo = (section: SectionKey) => {
     sectionRefs[section].current?.scrollIntoView({ behavior: 'smooth' });
     setMobileMenuOpen(false);
@@ -33,25 +36,22 @@ function App() {
       <Navbar
         activeSection={activeSection}
         onNavigate={scrollTo}
+        mobileMenuOpen={mobileMenuOpen}
         onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
       />
 
-      {mobileMenuOpen && (
-        <MobileMenu
-          activeSection={activeSection}
-          onNavigate={scrollTo}
-          onClose={() => setMobileMenuOpen(false)}
-        />
-      )}
+      {mobileMenuOpen && <MobileMenu activeSection={activeSection} onNavigate={scrollTo} onClose={closeMenu} />}
+
+      <SectionRail activeSection={activeSection} onNavigate={scrollTo} />
 
       <main>
-        <Home ref={sectionRefs.home} onSeeShows={() => scrollTo('shows')} />
+        <Home ref={sectionRefs.home} nextConcert={upcomingConcerts[0]} onSeeShows={() => scrollTo('shows')} />
         <Shows ref={sectionRefs.shows} concerts={upcomingConcerts} />
         <About ref={sectionRefs.about} bandMembers={bandMembers} />
         <Contact ref={sectionRefs.contact} />
       </main>
 
-      <Footer />
+      <Footer nextConcert={upcomingConcerts[0]} onNavigate={scrollTo} />
     </div>
   );
 }

@@ -1,10 +1,12 @@
-import type { Ref } from 'react';
+import type { CSSProperties, Ref } from 'react';
 import { AnimatedSection } from '../../components/common/AnimatedSection';
-import { GlassPanel } from '../../components/ui/GlassPanel';
+import { HudLabel } from '../../components/ui/HudLabel';
+import { Panel } from '../../components/ui/Panel';
 import { Section } from '../../components/ui/Section';
-import { SectionTitle } from '../../components/ui/SectionTitle';
 import { BandMember } from '../../types';
-import aboutBg from '../../assets/images/site/band-members.jpg';
+// Generated from band-members.jpg by docs/tools/about-planet.html: the band photo as a liquid planet
+import aboutBg from '../../assets/images/site/about-planet.jpg';
+import aboutBgPortrait from '../../assets/images/site/about-planet-portrait.jpg';
 import { MemberCarousel } from './MemberCarousel';
 import './About.css';
 
@@ -13,6 +15,8 @@ interface AboutProps {
   bandMembers: BandMember[];
 }
 
+const i = (n: number) => ({ '--i': n }) as CSSProperties;
+
 export function About({ ref, bandMembers }: AboutProps) {
   return (
     <Section
@@ -20,22 +24,25 @@ export function About({ ref, bandMembers }: AboutProps) {
       id="about"
       variant="image"
       backgroundImage={aboutBg}
-      backgroundPosition="center 65%"
+      mobileBackgroundImage={aboutBgPortrait}
+      backgroundPosition="center bottom"
       className="about-section"
     >
       <div className="about-layout">
         <AnimatedSection direction="fade" className="about-story-cell">
-          <GlassPanel className="about-story">
-            <SectionTitle align="left" className="about-story-heading">
-              Who Are We?
-            </SectionTitle>
-            <div className="about-story-body">
-              <p>
+          <Panel className="about-story">
+            {/* The heading sits as a tab on the panel's top edge */}
+            <h2 className="about-story-tab">
+              <span className="section-title-text">Who are we?</span>
+            </h2>
+            <HudLabel className="about-story-eyebrow">03 // The crew</HudLabel>
+            <div className="about-story-body reveal-stagger">
+              <p style={i(0)}>
                 Started in Atlanta as a college pastime, turned into a lifestyle. We are just some guys jamming
-                and watching this movement get bigger every time we hit the stage. Every f***ing time we are up
-                on that stage, man that energy is contagious!
+                and watching this movement get bigger every time we hit the stage. Every time we are up on that
+                stage, man that energy is contagious!
               </p>
-              <p>
+              <p style={i(1)}>
                 Established in 2025.
                 <br />
                 Resident band at BarSouth Buckhead in Atlanta, GA.
@@ -44,9 +51,11 @@ export function About({ ref, bandMembers }: AboutProps) {
                 Auburn... playing alongside The Stews, The Gringos, Twin Suns, Seven Two, Flatline Drive, and
                 more.
               </p>
-              <p>Every performance is a journey. An expedition to the red planet and beyond.</p>
+              <p style={i(2)} className="about-story-signoff">
+                Every performance is a journey. An expedition to the red planet and beyond.
+              </p>
             </div>
-          </GlassPanel>
+          </Panel>
         </AnimatedSection>
 
         <MemberCarousel members={bandMembers} />

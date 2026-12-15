@@ -1,8 +1,8 @@
-import { GlassPanel } from '../../components/ui/GlassPanel';
+import { Panel } from '../../components/ui/Panel';
 
 export function ShowsEmptyState() {
   return (
-    <GlassPanel className="shows-empty">
+    <Panel className="shows-empty">
       <p className="shows-empty-title">No dates announced yet</p>
       <p className="shows-empty-text">
         Follow{' '}
@@ -11,6 +11,6 @@ export function ShowsEmptyState() {
         </a>{' '}
         to catch the next one.
       </p>
-    </GlassPanel>
+    </Panel>
   );
 }

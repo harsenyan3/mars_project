@@ -2,7 +2,7 @@
 
 This is the source of truth for what the site must do and look like. Implementation details live in `AGENTS.md`. Requirement IDs (e.g. `NAV-2`) can be cited in commits and PRs.
 
-_Last updated: 2026-10-28_
+_Last updated: 2026-12-14_
 
 ## 1. Purpose & audience
 
@@ -23,24 +23,28 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 ## 3. Global layout & navigation
 
 - **LAY-1** Each section fills **exactly one screen** on:
-  - a normal laptop (verified at 1440×800 and 1280×720)
-  - an iPhone (verified at 390×844)
+  - a normal laptop (verified at 1440×800, 1280×720 and 1920×1080)
+  - a tablet (verified at 768×1024 and 1024×768)
+  - an iPhone (verified at 390×844 and 430×932)
 
   Content must fit without scrolling inside the section. The one exception is a Shows list that outgrows the screen, which scrolls inside its own area.
-- **LAY-2** On unusually short windows, sections may grow taller than the screen. They must never clip content.
+- **LAY-2** On unusually short windows (e.g. 320×568, or a phone in landscape), sections may grow taller than the screen. They must never clip content.
 - **LAY-3** Scrolling snaps gently to sections (proximity, not mandatory). Free scrolling still works.
 - **LAY-4** No horizontal page scrolling at any width ≥ 320px.
 - **NAV-1** The top menu has **no solid background**, at any time: not on hover, not on scroll.
-- **NAV-2** Hovering a menu item underlines it. The current section's item is **red**.
+- **NAV-2** Hovering a menu item underlines it. The current section's item is vermilion, framed by a bracket marker that slides between items as the section changes.
 - **NAV-3** The menu stays fixed at the top and is legible over photos, using text shadows and a faint fade rather than a bar.
-- **NAV-4** Below 768px, the menu collapses to a hamburger that opens a glass side sheet with the same items and the social links.
+- **NAV-4** Below 768px, the menu collapses to a two-line offset "HUD" icon. It morphs into an "×" and opens a dark side panel (revealed from the icon's corner) with numbered items and the social links. Escape or tapping outside closes it.
+- **NAV-6** The navbar logo is hidden while Home is the active section (Home's centered logo is the only one on screen) and fades in after you scroll past it. The logo and the menu icon align with the content's left and right edges at every width.
+- **NAV-7** On screens 1440px and wider, a slim section rail on the right edge shows `01 / 04`, one tick per section (clickable) and a page-progress line.
 - **NAV-5** Clicking a menu item or the logo smooth-scrolls to that section.
 
 ## 4. Sections
 
 ### Home
-- **HOME-1** The band logo (white-outline `logo-light.png`) is the large background, about 58% of the screen height on desktop and full width on phones. The band photo sits *in front of it* at low opacity (40%), so the logo shows through like a double exposure. Below them: a liquid-glass **"Next Shows"** button (scrolls to Shows) and social icons (Instagram, TikTok, Linktree). There's no tagline. The page keeps a screen-reader-only "MARS Project" heading.
-- **HOME-2** All five members must be visible on phones too. Phones get a separate portrait photo (`home-hero-portrait.jpg`) with the faces between the logo and the button (~62% down). Desktop uses the landscape photo with the faces ~40% down, behind the logo. A scroll hint arrow shows only on screens taller than 760px.
+- **HOME-1** The band photo fills the screen as a dimmed backdrop. The band logo (`logo-light.png`) sits **in front of it**, over the crowd near the top (~30% of the width on desktop, ~78% on phones), with one **"See shows"** button (scrolls to Shows) below the band's faces. A small Roboto Mono tagline ("Live band · Atlanta, GA", flanked by vermilion rules) sits under the logo, and a next-show readout (blinking light, "Next show · JAN 08 · Roswell, GA" from the soonest upcoming show, or "New dates soon" when none are booked) sits just above the button. They fill the space between logo and button without covering the faces. No social icons. The page keeps a screen-reader-only "MARS Project" heading. Small Roboto Mono coordinates sit in the bottom corners on desktop.
+- **HOME-3** With a mouse or trackpad (not touch), Home is interactive: the photo dims further, a soft stage light follows the cursor and shows the photo bright and in full colour, and a HUD reticle (four corner brackets, faint full-screen crosshairs, a live `X 0000 · Y 0000` readout) trails the cursor and snaps around the "See shows" button on hover. The button drifts slightly against the cursor (parallax). The logo stays still (the band asked for that), but fades out while the cursor is over it so the stage light shows the crowd underneath, and fades back when it leaves. Touch devices keep the static Home and never download the spotlight's extra photo copy.
+- **HOME-2** All five members must be visible on phones too. Phones get a separate portrait photo (`home-hero-portrait.jpg`) with the faces between the logo and the button. A scroll hint arrow shows only on screens taller than 760px.
 
 ### Shows
 - **SHOW-1** A conventional band tour-date list, styled after typical touring-band sites (see `Sources.md`). Each row shows:
@@ -55,8 +59,8 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 - **SHOW-6** Shows are edited in `src/data/concerts.ts`, and changes go live on redeploy. There's no CMS.
 
 ### About
-- **ABOUT-1** A "Who Are We?" story card plus a member grid (no subheading), over the band photo. The heading deliberately straddles the card's top edge, half in and half out.
-- **ABOUT-2** Each member tile shows a photo, name and role. Hover gives a subtle zoom and full colour.
+- **ABOUT-1** A "Who are we?" story panel plus a member grid, over a generated **liquid planet**: `band-members.jpg` domain-warped into vermilion marbling and wrapped onto a planet seen on approach (glowing horizon, starfield), made by `docs/tools/about-planet.html`. Desktop uses a close approach (horizon arcing high, visible above and beside the content); phones use a portrait render with the horizon between the story and the carousel. A slow zoom toward the horizon gives the approach. The heading is a tab that straddles the panel's top edge, half in and half out, with a small "03 // The crew" label under it.
+- **ABOUT-2** Each member tile shows a photo, name and role. Photos share one grade (slightly desaturated). Hover gives a scan-line sweep, corner brackets, a subtle zoom and full colour.
 - **ABOUT-3** Hovering a member must **not** change the page background.
 - **ABOUT-4** Layout: on desktop, story and members sit side by side, with members in a 3×2 grid, and the story card's top and bottom edges line up exactly with the grid's. On mobile, the story comes first (heading centered) and members follow in a centered carousel: the selected member is full size with a red glow and its caption, neighbors are shrunk, dimmed and peek in from both sides. Left and right arrows step one member at a time and loop (next on the last member returns to the first, previous on the first goes to the last); swiping and tapping a neighbor also select.
 
@@ -71,19 +75,42 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 - **CON-5** On desktop, the contact panel also shows social links ("Follow along").
 
 ### Footer
-- **FOOT-1** A slim strip after Contact, with social links and the copyright. It is not a full screen.
+- **FOOT-1** A footer after Contact (not a full screen). Desktop: four columns:
+  - **Brand:** logo, the blurb "Live band from Atlanta, GA. Resident band at BarSouth Buckhead." and a "Book the band" button (scrolls to Contact).
+  - **Next show:** the soonest upcoming show in a bracketed card, or "No dates announced yet" with an Instagram link.
+  - **Explore:** links to the four sections.
+  - **Contact + Follow:** email, phone and the social icons.
+
+  Below the columns, a bottom bar with the centered copyright `© {year} MARS PROJECT · ATLANTA, GA · 33.7490°N 84.3880°W` in Roboto Mono and "Back to top" at the right.
+- **FOOT-2** Phones: logo and "Book the band" on one row, the blurb, then three collapsible rows (Next show, which previews e.g. "Jan 08 · Roswell" while closed; Explore; Contact). Then the social icons with "Top ↑", and the centered copyright without coordinates. An open row's title and its "+" turn vermilion, the "+" rotates into "×", and its content is indented.
 
 ## 5. Visual design
 
-- **VIS-1** The look is inspired by Apple's "Liquid Glass" design language: translucent frosted panels, hairline borders, soft highlights, large radii and smooth easing.
-- **VIS-2** Brand colours: red `#ef4444` accent on near-black (`#050506`).
+- **VIS-1** The look is **"mission control"**: spacecraft-panel details on near-black:
+  - dark hairline panels with vermilion corner brackets that "lock on" when they scroll into view
+  - buttons and icon boxes with clipped (chamfered) corners
+  - small Roboto Mono technical text (coordinates, years, counts)
+  - a faint grid, orbit lines and film grain as ambient graphics
+
+  It replaced the earlier Apple "Liquid Glass" look in Dec 2026.
+- **VIS-2** Brand colour: **logo vermilion `#C8270E`**, sampled from the red in the logo's lenses, on near-black `#050506`. Small red text uses the lighter `#E8452A` for contrast (AA).
 - **VIS-3** Typography:
-  - Headlines: **Rockybilly**.
-  - Body text: **Space Grotesk**, chosen as "a little more solid" than the previous Oswald.
-  - Labels, buttons, dates and cities: **Bebas Neue**.
+  - Headings, labels, buttons, dates and cities: **Unbounded**.
+  - Body text: **Manrope**.
+  - Small grey technical text: **Roboto Mono**.
+
+  All three come from Google Fonts, and every size comes from the type scale in `tokens.css`.
 - **VIS-4** Photo sections fade into the base colour at the top and bottom, so the seams between sections are invisible.
-- **VIS-5** Plain sections have a slow, subtle ambient red glow.
-- **VIS-6** Motion respects `prefers-reduced-motion`: no ambient drift and no smooth scroll.
+- **VIS-5** Plain sections have a slow, subtle ambient vermilion glow, a faint grid and slowly turning orbit lines.
+- **VIS-6** Motion respects `prefers-reduced-motion`: every animation and transition finishes instantly (no movement, no ambient drift, no smooth scroll), and decoding labels show their text straight away.
+
+### Animation
+
+- **ANIM-1** Scroll reveals: content fades and slides in as it enters view and exits toward the scroll direction. Section titles wipe up, and panel corner brackets lock on.
+- **ANIM-2** Small labels (eyebrows, panel titles, footer headings, the copyright) decode from random characters into their text once, the first time they're seen. Never body copy or dates.
+- **ANIM-3** Home on load: the photo slowly zooms (Ken Burns), the logo comes into focus from a blur, then the button arrives, its brackets lock on, and it gives one glow pulse.
+- **ANIM-4** Hover feedback: buttons get a light sweep and their arrow nudges; show rows get a highlight sweep and their date brackets expand; member tiles get a scan line; inputs get brackets while focused. The contact button shows a "transmitting" sweep while sending, and the confirmation decodes "TRANSMISSION COMPLETE" with a draining countdown bar.
+- **ANIM-5** Ambient loops (photo zooms, glows, orbits) pause while their section is off-screen. Only `transform`, `opacity`, `clip-path` and `filter` are animated.
 - **VIS-7** All design values come from the tokens in `src/styles/tokens.css`.
 
 ## 6. Quality requirements
@@ -107,10 +134,25 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 ## 7. Out of scope (for now)
 
 - CMS or remote data for shows and roster
-- Merch store, music player, mailing-list signup
+- Merch store, mailing-list signup
+- A full music player (the planned Music section links out to streaming services; see §8)
 - Analytics (`web-vitals` was removed as an unused no-op)
 - Server-side anything
 
-## 8. Open items
+## 8. Planned: Music section (build after the original music drops)
 
-- Image weight: member photos are 1–4 MB each. The hero photo is a 1448px live-show shot in front of a packed crowd (~250 KB).
+The band is releasing original music soon. Build this section **once the first release is out** (or once there's a pre-save link worth promoting). Until then, don't add it.
+
+- **MUS-1** A fifth section, **Music**, sits between Home and Shows: **Home → Music → Shows → About → Contact**. It gets a menu item (desktop and mobile) and a footer "Explore" link. This amends IA-1.
+- **MUS-2** Each release shows cover art, title, type (single / EP / album), release date and links to the streaming services the band is on (e.g. Spotify, Apple Music, YouTube). The newest release is featured; older ones follow in a row or grid.
+- **MUS-3** Before a release date, the featured card can run as a teaser: "Coming soon" or the date, plus a pre-save / follow link.
+- **MUS-4** Playback happens on the streaming services (links, or at most an official embed). No self-hosted audio and no custom player.
+- **MUS-5** Releases are static data in `src/data/`, like shows. Adding one means editing that file and redeploying.
+- **MUS-6** Once the first release is out, the Home call-to-action can switch from "See shows" to "Listen".
+- **MUS-7** It follows the site's visual system and fits one screen on the laptop and phone sizes in LAY-1.
+
+Needs from the band before building: release title(s), cover art (at least 1500×1500), release date, streaming links.
+
+## 9. Open items
+
+- Image weight: member photos were cropped to 4:5 and re-encoded at 640×800 (85–160 KB each, down from 0.6–3.9 MB). `band-members.jpg` is now 2000px (~460 KB); it's no longer shown directly, only as the source for the generated About planet (`about-planet.jpg` ~220 KB, `about-planet-portrait.jpg` ~145 KB). The hero photo is only 1448px wide, so it's soft on large screens; a ≥2400px photo from the band would fix that.
