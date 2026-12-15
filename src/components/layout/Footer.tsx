@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { ArrowUp } from 'lucide-react';
 import logoInverted from '../../assets/images/site/logo-inverted.png';
-import { CONTACT_EMAIL, contactMethods } from '../../data/contact';
+import { CONTACT_EMAIL } from '../../data/contact';
 import { NAV_ITEMS } from '../../data/navigation';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { Concert, SectionKey } from '../../types';
@@ -20,7 +20,6 @@ interface FooterProps {
 }
 
 const COORDS = '33.7490°N 84.3880°W';
-const phone = contactMethods.find((m) => m.key === 'phone');
 
 interface FooterGroupProps {
   title: string;
@@ -128,13 +127,6 @@ export function Footer({ nextConcert, onNavigate }: FooterProps) {
                   {CONTACT_EMAIL}
                 </a>
               </li>
-              {phone && (
-                <li>
-                  <a className="ft-link" href={phone.href}>
-                    {phone.value}
-                  </a>
-                </li>
-              )}
             </ul>
             {!isPhone && (
               <>

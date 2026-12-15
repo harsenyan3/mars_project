@@ -65,7 +65,7 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 - **ABOUT-4** Layout: on desktop, story and members sit side by side, with members in a 3×2 grid, and the story card's top and bottom edges line up exactly with the grid's. On mobile, the story comes first (heading centered) and members follow in a centered carousel: the selected member is full size with a red glow and its caption, neighbors are shrunk, dimmed and peek in from both sides. Left and right arrows step one member at a time and loop (next on the last member returns to the first, previous on the first goes to the last); swiping and tapping a neighbor also select.
 
 ### Contact
-- **CON-1** Booking heading, contact methods (email, phone, Instagram) and a message form (name, email, phone, message).
+- **CON-1** Booking heading, contact methods (email and Instagram only; the band's phone number was removed on 2026-12-14) and a message form (name, email, phone, message).
 - **CON-2** Validation:
   - all fields are required
   - the email must be valid
@@ -79,7 +79,7 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
   - **Brand:** logo, the blurb "Live band from Atlanta, GA. Resident band at BarSouth Buckhead." and a "Book the band" button (scrolls to Contact).
   - **Next show:** the soonest upcoming show in a bracketed card, or "No dates announced yet" with an Instagram link.
   - **Explore:** links to the four sections.
-  - **Contact + Follow:** email, phone and the social icons.
+  - **Contact + Follow:** email and the social icons (no phone number).
 
   Below the columns, a bottom bar with the centered copyright `© {year} MARS PROJECT · ATLANTA, GA · 33.7490°N 84.3880°W` in Roboto Mono and "Back to top" at the right.
 - **FOOT-2** Phones: logo and "Book the band" on one row, the blurb, then three collapsible rows (Next show, which previews e.g. "Jan 08 · Roswell" while closed; Explore; Contact). Then the social icons with "Top ↑", and the centered copyright without coordinates. An open row's title and its "+" turn vermilion, the "+" rotates into "×", and its content is indented.

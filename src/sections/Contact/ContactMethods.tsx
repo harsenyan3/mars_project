@@ -4,7 +4,7 @@ import { Panel } from '../../components/ui/Panel';
 import { contactMethods } from '../../data/contact';
 import './ContactMethods.css';
 
-/** Email / phone / Instagram — a list on desktop, a row of icon buttons on mobile. */
+/** Email / Instagram — a list on desktop, a row of icon buttons on mobile. */
 export function ContactMethods() {
   return (
     <Panel className="contact-methods">

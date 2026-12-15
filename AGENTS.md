@@ -27,7 +27,7 @@ Check `docs/Lessons.md` before touching anything it mentions (fonts, tests setup
 - **TypeScript is pinned to exactly `6.0.3`, on purpose.** TS 7 is out, but `typescript-eslint` 8.x declares `typescript >=4.8.4 <6.1.0`. Don't bump to 7 until typescript-eslint supports it.
 - React 19, function components + hooks only. **No `forwardRef`.** Section components take `ref` as a regular prop (`ref?: Ref<HTMLElement>`), which is React 19's replacement.
 - Plain CSS per component (no CSS-in-JS, no Tailwind, no CSS modules), driven by design tokens in `src/styles/tokens.css`.
-- `lucide-react` (v1.x) for UI icons (Mail, Phone, Link, ArrowUpRight). **v1 dropped all brand/logo icons**, so the Instagram and TikTok glyphs are hand-rolled SVGs in `components/common/SocialIcons.tsx`.
+- `lucide-react` (v1.x) for UI icons (Mail, Link, ArrowUpRight). **v1 dropped all brand/logo icons**, so the Instagram and TikTok glyphs are hand-rolled SVGs in `components/common/SocialIcons.tsx`.
 - EmailJS (`api.emailjs.com/api/v1.0/email/send`) for the contact form. Its IDs live in `src/config/emailjs.ts` and are client-safe by design (EmailJS's model), not secrets. If they ever need to vary per environment, use Vite's `import.meta.env.VITE_*` (not CRA's `REACT_APP_*`).
 - Testing: Vitest 5 (jsdom) + `@testing-library/react` + `@testing-library/jest-dom` 7. The setup file is `src/test/setup.ts`; it imports `@testing-library/jest-dom/vitest`, which is jest-dom 7's Vitest entry, and stubs `IntersectionObserver`. `globals: true`, so `test`/`expect`/`describe` need no imports. The matcher types come from `"types": [..., "@testing-library/jest-dom"]` in `tsconfig.json`.
 - Linting: flat-config ESLint 10 using core `defineConfig`/`globalIgnores` from `eslint/config`. **Not** `tseslint.config()`, which is deprecated. `typescript-eslint` recommended + `eslint-plugin-react-hooks`, deliberately limited to `rules-of-hooks` (error) and `exhaustive-deps` (warn) rather than the v7 `recommended` preset. That preset adds React-Compiler rules (`react-hooks/refs`, `react-hooks/set-state-in-effect`) that flag two intentional patterns: section refs passed as props from `App.tsx`, and the module-level scroll-direction singleton in `AnimatedSection.tsx`. Revisit those two spots before "upgrading" the preset.
@@ -66,7 +66,7 @@ src/
                               soonest first, evaluated at page load). Old entries stay as a record.
     bandMembers.ts           roster + member photo imports
     socials.ts               Instagram / TikTok / Linktree — single source for every social link on the site
-    contact.ts               CONTACT_EMAIL + contactMethods (email, phone, Instagram)
+    contact.ts               CONTACT_EMAIL + contactMethods (email, Instagram; no phone number, by the band's request)
     navigation.ts            NAV_ITEMS (shared by Navbar + MobileMenu)
   hooks/
     useInView.ts             IntersectionObserver wrapper (generic element type, optional `once`): AnimatedSection,
