@@ -1,0 +1,130 @@
+.section-rail {
+  position: fixed;
+  right: max(var(--sp-4), calc((100vw - var(--content-max)) / 2 - 5.5rem));
+  top: 50%;
+  z-index: 900;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  --progress: 0;
+}
+
+.section-rail-count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+  font-family: var(--font-mono);
+  letter-spacing: var(--track-mono);
+}
+
+.section-rail-current {
+  font-size: var(--fs-sm);
+  color: var(--text-strong);
+}
+
+.section-rail-total {
+  font-size: var(--fs-mono);
+  color: var(--text-faint);
+}
+
+.section-rail-ticks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.section-rail-tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 24px;
+  width: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* The tick itself: short grey line, long vermilion line when active */
+.section-rail-tick::after {
+  content: '';
+  width: 12px;
+  height: 1.5px;
+  background: var(--text-faint);
+  transition:
+    width 0.5s var(--ease),
+    background var(--dur-med) ease;
+}
+
+.section-rail-tick:hover::after {
+  width: 20px;
+  background: var(--text);
+}
+
+.section-rail-tick.is-active::after {
+  width: 28px;
+  background: var(--red);
+}
+
+/* Name slides out to the left of the active tick (and on hover) */
+.section-rail-name {
+  position: absolute;
+  right: 40px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity var(--dur-med) ease,
+    transform var(--dur-med) var(--ease);
+  pointer-events: none;
+}
+
+.section-rail-tick:hover .section-rail-name,
+.section-rail-tick:focus-visible .section-rail-name {
+  opacity: 1;
+  transform: none;
+}
+
+.section-rail-tick.is-active .section-rail-name {
+  color: var(--red-bright);
+}
+
+/* Whole-page progress: a hairline track with a vermilion fill */
+.section-rail-progress {
+  position: relative;
+  width: 1.5px;
+  height: 72px;
+  background: var(--hairline);
+}
+
+.section-rail-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  transform-origin: top;
+  transform: scaleY(var(--progress));
+}
+
+/* Wide screens have room beside the content to keep the active name showing */
+@media (min-width: 1536px) {
+  .section-rail-tick.is-active .section-rail-name {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Only where the rail fits in the margin beside the content */
+@media (max-width: 1439px) {
+  .section-rail {
+    display: none;
+  }
+}

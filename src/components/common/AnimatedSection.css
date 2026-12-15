@@ -1,0 +1,25 @@
+/* Children of .reveal-stagger enter one after another once their reveal is in
+   view. Each child sets its own --i (0, 1, 2…). */
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--dur-reveal) var(--ease),
+    transform var(--dur-reveal) var(--ease);
+  transition-delay: calc(var(--reveal-delay, 0s) + 0.12s + var(--i, 0) * var(--stagger));
+}
+
+.reveal.is-inview .reveal-stagger > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced motion: the reveal only fades, never slides or scales */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transform: none !important;
+  }
+  .reveal-stagger > * {
+    transform: none;
+  }
+}

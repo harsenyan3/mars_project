@@ -1,13 +1,16 @@
 import { SocialLinks } from '../../components/common/SocialLinks';
-import { GlassPanel } from '../../components/ui/GlassPanel';
+import { HudLabel } from '../../components/ui/HudLabel';
+import { Panel } from '../../components/ui/Panel';
 import { contactMethods } from '../../data/contact';
 import './ContactMethods.css';
 
 /** Email / phone / Instagram — a list on desktop, a row of icon buttons on mobile. */
 export function ContactMethods() {
   return (
-    <GlassPanel className="contact-methods">
-      <h3 className="glass-title">Reach out :)</h3>
+    <Panel className="contact-methods">
+      <HudLabel as="h3" className="contact-panel-label">
+        Reach out
+      </HudLabel>
       <ul className="contact-methods-list">
         {contactMethods.map(({ key, label, value, href, external, Icon }) => (
           <li key={key}>
@@ -29,9 +32,11 @@ export function ContactMethods() {
         ))}
       </ul>
       <div className="contact-methods-follow">
-        <p className="glass-title">Follow along</p>
+        <HudLabel tone="muted" className="contact-methods-follow-label">
+          Follow along
+        </HudLabel>
         <SocialLinks variant="icons" />
       </div>
-    </GlassPanel>
+    </Panel>
   );
 }

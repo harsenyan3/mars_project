@@ -1,58 +1,136 @@
 .nav-links {
+  position: relative;
   display: flex;
-  gap: 2.25rem;
-}
-
-.nav-links--column {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.75rem;
+  gap: var(--sp-2);
 }
 
 .nav-link {
   position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-3);
   background: none;
   border: none;
-  padding: 0.35rem 0;
+  padding: var(--sp-3) var(--sp-4);
   cursor: pointer;
   color: var(--text-strong);
-  font-family: var(--font-body);
-  font-size: 0.92rem;
+  font-family: var(--font-display);
+  font-size: var(--fs-mono);
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
-  transition: color 0.25s ease;
+  transition: color var(--dur-med) ease;
 }
 
-/* Underline grows in on hover — no background, no jump */
-.nav-link::after {
+/* Underline grows in from the left on hover — no background, no jump */
+.nav-link-text {
+  position: relative;
+}
+
+.nav-link-text::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 1.5px;
+  bottom: -5px;
+  height: 1px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.35s var(--ease);
+  transition: transform var(--dur-med) var(--ease);
 }
 
-.nav-link:hover::after,
-.nav-link:focus-visible::after {
+.nav-link:hover .nav-link-text::after,
+.nav-link:focus-visible .nav-link-text::after {
   transform: scaleX(1);
 }
 
-.nav-link:focus-visible {
-  outline: none;
+.nav-link.is-active {
+  color: var(--red-bright);
 }
 
-.nav-link.is-active {
-  color: var(--red);
+.nav-link.is-active .nav-link-text::after {
+  transform: scaleX(0);
+}
+
+/* Sliding bracket marker: [ and ] that glide to the active item */
+.nav-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  transition:
+    transform 0.55s var(--ease),
+    width 0.55s var(--ease);
+}
+
+.nav-marker::before,
+.nav-marker::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 5px;
+  border: var(--bracket-w) solid var(--red);
+}
+
+.nav-marker::before {
+  left: 0;
+  border-right: none;
+}
+
+.nav-marker::after {
+  right: 0;
+  border-left: none;
+}
+
+/* ----- column (mobile menu) ----- */
+.nav-links--column {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
 }
 
 .nav-links--column .nav-link {
-  font-size: 1.5rem;
-  letter-spacing: 0.12em;
+  justify-content: flex-start;
+  padding: var(--sp-4) 0;
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--hairline);
+  text-shadow: none;
+}
+
+.nav-links--column .nav-link-text::after {
+  display: none;
+}
+
+.nav-link-index {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 400;
+  letter-spacing: var(--track-mono);
+  color: var(--text-faint);
+}
+
+.nav-links--column .nav-link.is-active .nav-link-index {
+  color: var(--red-bright);
+}
+
+.nav-link--stagger {
+  animation: navItemIn 0.6s var(--ease) both;
+  animation-delay: calc(0.15s + var(--i, 0) * var(--stagger));
+}
+
+@keyframes navItemIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

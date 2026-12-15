@@ -10,6 +10,8 @@ Read this file before exploring the codebase; it should cover most orientation q
 |---|---|---|
 | `docs/app_requirements.md` | What the site must do and look like: sections, behavior, design, quality bars, out of scope | Before changing behavior or design. If a request contradicts a requirement, update the requirement in the same change. |
 | `docs/Lessons.md` | Hard-won gotchas, dated, each with *what happened → rule going forward* | Whenever something non-obvious costs time (a failed approach, a surprising tool behavior). Add new entries at the top. |
+| `docs/superpowers/specs/` | Design docs for larger changes (e.g. `2026-12-14-site-redesign-design.md`: the mission-control redesign) | Write one before a project-sized change; it records the why and the decisions |
+| `docs/tools/about-planet.html` | WebGL generator for the About background (band photo → liquid planet); usage in its header comment | When the About background needs re-rendering (new source photo, different framing) |
 | `docs/Sources.md` | External references: design inspiration, library docs, font/CDN origins, security advisories fixed | When adding a dependency or external service, or acting on an outside reference |
 
 Check `docs/Lessons.md` before touching anything it mentions (fonts, tests setup, dependency upgrades, screenshots).
@@ -67,62 +69,86 @@ src/
     contact.ts               CONTACT_EMAIL + contactMethods (email, phone, Instagram)
     navigation.ts            NAV_ITEMS (shared by Navbar + MobileMenu)
   hooks/
-    useInView.ts             IntersectionObserver wrapper, used by AnimatedSection
+    useInView.ts             IntersectionObserver wrapper (generic element type, optional `once`): AnimatedSection,
+                              ScrambleText, and Section's pause-ambient-loops-off-screen
+    useMediaQuery.ts         useMediaQuery(query) + prefersReducedMotion()
     useScrollSpy.ts          returns the active SectionKey (the section covering the top ~40% of the viewport)
     useContactForm.ts        contact form state, validation, submit, success flash
   services/sendContactEmail.ts   the EmailJS fetch call
   utils/
     formatPhone.ts (+ .test)     "(404) 555-1234" input masking, phoneDigits()
     concertDates.ts (+ .test)    parseConcertDate, isUpcoming, formatConcertDate → { monthDay: 'NOV 13', year }
+    scramble.ts (+ .test)        scrambleFrame(): one frame of the label "decode" effect
   styles/
-    tokens.css               :root design tokens: colors, fonts, glass, radii, easing, --nav-h, --gutter …
-    global.css               reset, html scroll-snap, body, fadeIn keyframe
-  test/setup.ts              jest-dom matchers + IntersectionObserver stub
+    tokens.css               :root design tokens: vermilion palette, fonts, type scale (--fs-*), spacing (--sp-*),
+                              chamfer/bracket sizes, motion (--ease*, --dur-*, --stagger), --nav-h, --gutter …
+    global.css               reset, html scroll-snap, body, focus ring, the global reduced-motion kill switch,
+                              fadeIn keyframe
+  test/setup.ts              jest-dom matchers + IntersectionObserver and matchMedia stubs
 
   components/
     ui/                      design-system primitives (each .tsx + .css)
       Section                full-screen <section> shell: ref, id, variant 'image' | 'plain', backgroundImage,
-                              backdrop (optional layer painted beneath the photo; Home uses it for the logo),
-                              mobileBackgroundImage (phone-only photo via <picture>; each device downloads one)
-      SectionTitle           Rockybilly heading (h2, or h3 via `as`), optional subtitle, align center|left
-      GlassPanel             frosted translucent container (+ .glass-title label style)
-      Button / ButtonLink    glass pill, variants primary | outline | glass (liquid-glass, used by Home's
-                              "Next Shows"), sizes md | sm
+                              mobileBackgroundImage (phone-only photo via <picture>; each device downloads one).
+                              Image sections get film grain; plain ones the grid, glows and orbit-line SVG.
+                              Adds .is-live while on screen; ambient animations pause otherwise.
+      SectionTitle           Unbounded uppercase heading (h2, or h3 via `as`), optional decoding `eyebrow`
+                              ("02 // On tour"), subtitle, align center|left. Wipes up inside an AnimatedSection.
+      Panel                  dark hairline container with lock-on Brackets (replaced GlassPanel)
+      Brackets               the signature vermilion corner brackets. trigger 'reveal' (lock on with the
+                              surrounding AnimatedSection) | 'hover' (parent `.has-brackets` hover/focus/.is-active)
+      HudLabel               small uppercase label with a corner tick (panel titles, footer headings, eyebrows);
+                              string children decode via ScrambleText
+      ScrambleText           decodes random glyphs into text once on first view; real text in .sr-only
+      DateBadge              bracketed date: month/day vermilion, year · time in mono
+      Button / ButtonLink    chamfered corners, variants primary | outline, sizes md | sm, `arrow` 'right' |
+                              'external' | false, `busy` (transmitting sweep). Focus = inset ring (clip-path
+                              clips outlines)
     common/
-      AnimatedSection.tsx    scroll-reveal wrapper. Tracks global scroll direction via a module-level variable
+      AnimatedSection.tsx    scroll-reveal wrapper. Marks itself `.reveal.is-inview`, which Brackets, SectionTitle
+                              and `.reveal-stagger > *` (children with --i) key off. Tracks global scroll direction via a module-level variable
                               + `window` scroll listener registered at import time (not inside a hook). That's
                               intentional; keep it that way. It's a true singleton for direction-aware exits.
       SocialIcons.tsx        <InstagramIcon>/<TikTokIcon> (className-sized SVGs)
-      SocialLinks.tsx/.css   renders data/socials.ts; variant 'icons' (round buttons) | 'pills' (icon + handle)
-      SuccessFlash.tsx/.css  full-screen "message sent" overlay
+      SocialLinks.tsx/.css   renders data/socials.ts; variant 'icons' (chamfered squares) | 'pills' (icon + handle)
+      SuccessFlash.tsx/.css  full-screen "message sent" HUD overlay (decoding status, 2s countdown bar)
     layout/
-      Navbar.tsx/.css        fixed, always-transparent top nav (logo, NavLinks, hamburger <768px)
-      NavLinks.tsx/.css      the section links: hover = underline grows in, active section = red
-      MobileMenu.tsx/.css    floating glass sheet with NavLinks (column) + SocialLinks
-      Footer.tsx/.css        slim strip after Contact (not a full screen)
+      Navbar.tsx/.css        fixed, always-transparent top nav (logo hidden on Home, NavLinks, two-line HUD
+                              menu icon <768px that morphs into ×). z-index above MobileMenu so the icon closes it.
+      NavLinks.tsx/.css      the section links: hover = underline grows in; active = vermilion + a bracket marker
+                              that slides between items (row). Column (mobile) = numbered, staggered items.
+      MobileMenu.tsx/.css    side panel revealed by clip-path from the icon's corner; Escape closes
+      SectionRail.tsx/.css   ≥1440px only: right-edge "01 / 04", section ticks, page-progress line (CSS var, no re-render)
+      Footer.tsx/.css        4-column footer (brand + Book, next show, explore, contact/follow) + centered copyright
+                              bar. ≤768px: collapsible rows (FooterGroup, grid-rows 0fr→1fr animation)
 
   sections/                  the four scroll sections (not routed pages)
-    Home/                    Home: layered dark base -> big logo-light.png as Section backdrop -> band photo at
-                              40% opacity (130% tall, shifted up 30%, so faces sit ~39% down) -> "Next Shows"
-                              glass CTA + socials near the bottom. Phones use home-hero-portrait.jpg instead
-                              (all 5 fit the width), faces placed between the logo and the button (~62% down). The logo is decorative (alt=""), so a
+    Home/                    Home: dimmed crowd photo (Ken Burns zoom) with logo-light.png in front near the top, a mono
+                              tagline under it, and a next-show readout (from App's upcomingConcerts[0]) above one
+                              "See shows" button below the faces; mono coordinates in the corners.
+                              Mouse/trackpad only: CursorStage (spotlight copy of the photo masked to the cursor,
+                              reticle + crosshairs + readout, rendered into Section's `bgOverlay` slot) button-only parallax (the band doesn't want the logo moving), and a fade-out of the logo while hovered (on .home-logo-wrap, because the logo's intro animation pins its opacity),
+                              driven by useHomePointer.ts writing CSS vars on the <section> (no re-renders). It flags
+                              the section with `data-interactive`, not a class: React rewrites className on re-render. Phones use
+                              home-hero-portrait.jpg (all 5 fit the width). The logo is decorative (alt=""), so a
                               visually hidden <h1> (.sr-only in global.css) carries the page title.
-    Shows/                   Shows, ConcertRow (date · city/venue · tickets), ShowsEmptyState
-    About/                   About (story panel + members), MemberCarousel (3×2 grid on desktop; centered carousel
+    Shows/                   Shows (bracketed tour board with mono header/footer strips), ConcertRow (DateBadge ·
+                              city/venue · tickets or a chamfered tag), ShowsEmptyState
+    About/                   About (story panel + members over the generated planet, slow "approach" zoom), MemberCarousel (3×2 grid on desktop; centered carousel
                               with arrows on mobile, selected = tile nearest the scroll center), MemberTile
     Contact/                 Contact, ContactMethods, ContactForm. Contact calls useContactForm() and renders
                               SuccessFlash *outside* its Section, so the fixed overlay isn't trapped in the
                               section's stacking context.
 
   assets/images/
-    site/                    logo.png (original master: black outlines, unused directly), logo-light.png (Home: black
-                              recolored to white for dark backgrounds, reds untouched), logo-inverted.png (red outlines — navbar,
-                              and the source for the public/ icons), home-hero.jpg, band-members.jpg (About bg),
-                              shows-bg.jpg (Shows bg — the band's favorite; keep it. Re-encoded from a 15.7 MB PNG to
-                              1800px JPEG, ~0.9 MB),
-                              unused-mars-member.jpg (never referenced; safe to delete)
-    band/                    one photo per member, lowercase extensions (TS's ambient `*.jpeg` module
-                              declaration is case-sensitive)
+    site/                    logo-light.png (Home: black recolored to white for dark backgrounds, reds untouched),
+                              logo-inverted.png (red outlines — navbar, footer, and the source for the public/ icons),
+                              home-hero.jpg, home-hero-portrait.jpg, about-planet.jpg + about-planet-portrait.jpg (About bg: the band
+                              photo as a liquid planet, generated by docs/tools/about-planet.html from band-members.jpg,
+                              which is kept only as that source — re-render instead of editing the JPGs),
+                              shows-bg.jpg (Shows bg — the band's favorite; keep it. ~0.9 MB)
+    band/                    one photo per member: 4:5, 640×800 JPEG, 85–160 KB. Crop new photos the same way.
+                              Lowercase extensions (TS's ambient `*.jpeg` module declaration is case-sensitive)
 
 public/                      served verbatim at the site root: favicon.png, apple-touch-icon.png, logo192/512.png
                               (all the band's glasses mark cropped from logo-inverted.png on black. The old
@@ -139,29 +165,32 @@ public/                      served verbatim at the site root: favicon.png, appl
 
 ## Styling conventions
 
-- **Tokens first:** colors, fonts, glass values, radii and layout constants come from `styles/tokens.css` custom properties. Don't hard-code new hex values or font stacks in component CSS.
-- A style lives in the CSS file next to the component that uses it. Shared building blocks are components in `components/ui/` (Section, SectionTitle, GlassPanel, Button), not global classes. `global.css` holds only the reset, document-level behavior and shared keyframes.
+- **Tokens first:** colors, fonts, font sizes (`--fs-*`), spacing (`--sp-*`), shapes and motion come from `styles/tokens.css`. Don't hard-code new hex values, font stacks or one-off font sizes in component CSS.
+- A style lives in the CSS file next to the component that uses it. Shared building blocks are components in `components/ui/` (Section, SectionTitle, Panel, Brackets, HudLabel, Button, DateBadge), not global classes. `global.css` holds only the reset, document-level behavior and shared keyframes.
 - Plain CSS, BEM-ish flat class names (`.concert-row-city`, `.member-tile-caption`), no nesting.
-- **One screen per section:** `Section` is `min-height: 100svh` (svh so iPhone Safari's toolbar doesn't cause jumps), with `padding-top: var(--nav-h)` to clear the fixed nav, and content centred. Each section's content is sized to fit a 1440×800 or 1280×720 laptop and a 390×844 iPhone. `min-height` (not `height`) lets unusually short windows grow instead of clipping. Short-laptop tweaks use `@media (max-height: 760–780px) and (min-width: 769px)` (square member tiles, a shorter textarea). The Shows list scrolls internally if a tour outgrows the screen.
+- **One screen per section:** `Section` is `min-height: 100svh` (svh so iPhone Safari's toolbar doesn't cause jumps), with `padding-top: var(--nav-h)` to clear the fixed nav, and content centred. Each section's content is sized to fit the laptop, tablet and phone sizes in LAY-1 (verified 2026-12-14 at 390×844, 430×932, 768×1024, 1024×768, 1280×720, 1440×800 and 1920×1080; 320×568 and landscape phones grow, per LAY-2). `min-height` (not `height`) lets unusually short windows grow instead of clipping. Short-laptop tweaks use `@media (max-height: 760–780px) and (min-width: 769px)` (square member tiles, a shorter textarea). The Shows list scrolls internally if a tour outgrows the screen.
 - **Backgrounds for flow:** Home (`image`) → Shows (`image`) → About (`image`) → Contact (`plain`). Strict photo/plain alternation was the original redesign plan, but the band asked to keep the Shows photo, so three photo sections now run in a row, with soft fades between them.
-  - Shows' photo is a bright daytime shot. It's dimmed harder (`brightness(0.42)`), has its original slow 25s zoom back, and its tour list sits on a dark frosted-glass panel for legibility.
+  - Shows' photo is a bright daytime shot. It's dimmed harder (`brightness(0.42)`), has its original slow 25s zoom back, and its tour list sits on a dark bracketed board for legibility.
   - Image sections: the photo fades to `--bg` at the top and bottom edges.
-  - Plain sections: two slow-drifting red radial glows, masked out at the edges and disabled under `prefers-reduced-motion`.
+  - Image sections also get a static film-grain layer.
+  - Plain sections: two slow-drifting vermilion glows, a faint grid and slowly turning orbit lines, masked out at the edges.
   - Every section shares the single `--bg` color, so the seams are invisible. Don't remove or swap an existing section photo for the sake of a pattern without asking the band first.
 - **Scroll snap:** `html { scroll-snap-type: y proximity }`, plus `scroll-snap-align: start` on sections (and `end` on the footer). This is gentle on purpose, not `mandatory`.
-- **"Liquid glass" look:** translucent gradients, `backdrop-filter: blur(20px) saturate(180%)`, hairline white borders, an inset top highlight, large radii. Panels over busy photos use darker glass (About story panel, member captions) for legibility.
-- **Navbar:** never gets a background (no hover or scrolled state). The links have a text-shadow, and a faint top fade under the nav keeps them legible over photos.
-- `.about-section .section-title` (in `About.css`) intentionally overrides the shared `.section-title` (adds a text-shadow over the photo). Higher specificity always wins there. Don't "simplify" it away; it's deliberate scoping.
+- **"Mission control" look** (replaced Liquid Glass, Dec 2026; see the design doc): dark hairline panels, vermilion corner brackets that lock on, chamfered buttons/tags/icon boxes via `clip-path`, Roboto Mono technical text. No rounded corners.
+- **Motion:** animate only transform/opacity/clip-path/filter. Reveals key off `.reveal.is-inview` from AnimatedSection. Reduced motion is handled once in `global.css` (all animations and transitions finish instantly) plus ScrambleText's own check; new animations get that for free.
+- **Navbar:** never gets a background (no hover or scrolled state). The links have a text-shadow, and a faint top fade under the nav keeps them legible over photos. Navbar, sections and footer share one frame (`max-width: calc(var(--content-max) + 2 * var(--gutter))`), so the logo and menu icon line up with content edges.
+- About's heading is its own `.about-story-tab` (a tab straddling the panel's top edge: `margin-top` = minus half its own height), not a SectionTitle.
 - **Fonts:** loaded via `<link>` in `index.html`, not CSS `@import`, which breaks once Vite concatenates CSS.
-  - Headings: "Rockybilly" (`--font-display`), from fonts.cdnfonts.com. That's an external, somewhat fragile source; if headings render in the fallback cursive, check that CDN first. Its swashes extend far outside the glyph box, which is why `.section-title` uses `line-height: 1.8`. Don't put small labels right above or below it.
-  - Body: **Space Grotesk** (`--font-body`). Oswald is gone.
-  - Labels, buttons, dates and cities: Bebas Neue (`--font-label`).
-- **Brand colors:** red `#ef4444` (`--red`), with `#dc2626`/`#991b1b` for darker states, on near-black `--bg` `#050506`.
-- Mobile breakpoint is 768px (nav collapses to hamburger; About heading centers and members become a centered carousel with arrows; Contact methods collapse to an icon row). A secondary breakpoint at 480px tightens the gutter.
+  - **Unbounded** (`--font-display`): headings, labels, menu, buttons, dates, cities.
+  - **Manrope** (`--font-body`): body text.
+  - **Roboto Mono** (`--font-mono`): small grey technical text.
+  - All from Google Fonts in one `<link>`. Rockybilly, Bebas Neue and Space Grotesk are gone.
+- **Brand colors:** logo vermilion `#c8270e` (`--red`, 3.6:1 on black: large text, fills, lines), `--red-bright` `#e8452a` for small red text (AA), `--red-deep` for pressed, on near-black `--bg` `#050506`.
+- Mobile breakpoint is 768px (nav collapses to the HUD menu icon; footer collapses to rows; About heading centers and members become a centered carousel with arrows; Contact methods collapse to an icon row). A secondary breakpoint at 480px tightens the gutter.
 
 ## Known follow-ups / things to be aware of
 
 - **Security (handled 2026-08-27, verify it stayed fixed):** `src/token.txt` used to contain what looked like a live GitHub personal access token, committed to git history. It's been deleted and `.gitignore`d. The token itself still needs revoking on GitHub (Settings → Developer settings → tokens) if that hasn't happened; deleting the file doesn't remove it from past commits.
-- **Image weight:** the member photos are 0.6–4 MB each (`mombay.jpeg` 3.9 MB, `jack.jpeg` 3.4 MB…), and `band-members.jpg` is 1.8 MB. Resizing them to ~800px wide WebP/JPEG would cut page weight by roughly 15 MB. `home-hero.jpg` (band in front of a packed crowd, 1448×1086, ~250 KB, `center 45%` + the 130%/-30% shift in Home.css) is already optimized; resize new photos the same way before committing.
-- Tests: an App smoke test (renders, checks the home subtitle) plus unit tests for `formatPhone` and `concertDates`. There's no coverage of the contact form flow, scroll spy or section rendering yet.
+- **Image weight:** member photos are 85–160 KB each; the About planet renders are ~220 KB (desktop) and ~145 KB (phones) (Dec 2026). `home-hero.jpg` (1448×1086, ~250 KB) is soft on big screens; a ≥2400px replacement from the band would help. `shows-bg.jpg` (~0.9 MB) is now the heaviest asset.
+- Tests: App smoke tests (home heading + "See shows", full footer) plus unit tests for `formatPhone`, `concertDates` and `scramble`. There's no coverage of the contact form flow, scroll spy or section rendering yet.
 - No router: adding a second real page (press kit, blog) means pulling in `react-router` rather than extending the section pattern.

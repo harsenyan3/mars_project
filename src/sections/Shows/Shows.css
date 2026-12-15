@@ -1,5 +1,5 @@
-/* A bright daytime photo, so it's dimmed harder than the other sections to keep
-   the tour rows legible, plus the slow zoom it always had. */
+/* A bright daytime photo (the band's favorite: keep it), so it's dimmed harder
+   than the other sections to keep the tour rows legible, plus its slow zoom. */
 .shows-section .section-bg-img {
   filter: grayscale(20%) brightness(0.42);
   animation: showsBgZoom 25s ease-in-out infinite;
@@ -15,26 +15,72 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .shows-section .section-bg-img {
-    animation: none;
+/* ----- the tour board: a bracketed panel with mono header and footer strips ----- */
+.concert-board-wrap {
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.concert-board {
+  position: relative;
+  border: 1px solid var(--hairline);
+  background: linear-gradient(160deg, rgba(18, 18, 22, 0.84), rgba(6, 6, 8, 0.8));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.concert-board-head,
+.concert-board-foot {
+  display: grid;
+  align-items: center;
+  padding: var(--sp-3) var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.concert-board-head {
+  grid-template-columns: 12rem 1fr auto; /* date column fits the widest badge at full size (~11.5rem); keep in step with the other grid */
+  gap: var(--sp-8);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.concert-board-foot {
+  grid-template-columns: 1fr auto;
+  border-top: 1px solid var(--hairline);
+}
+
+/* Blinking "LIVE" status light */
+.concert-board-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--red-bright);
+}
+
+.concert-board-live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red-bright);
+  box-shadow: 0 0 8px var(--red-bright);
+  animation: liveBlink 1.8s steps(2, jump-none) infinite;
+}
+
+@keyframes liveBlink {
+  50% {
+    opacity: 0.2;
   }
 }
 
-/* Dark frosted glass behind the rows so they stay legible over the photo */
+/* Long tour lists scroll inside the board so the section stays one screen tall */
 .concert-list {
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 0 0.75rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--glass-border);
-  background: linear-gradient(155deg, rgba(20, 20, 24, 0.66), rgba(8, 8, 10, 0.6));
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-highlight), var(--glass-shadow);
-  /* Long tour lists scroll inside the section so it stays one screen tall */
-  max-height: calc(100svh - var(--nav-h) - 13rem);
+  max-height: calc(100svh - var(--nav-h) - 17rem);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--hairline) transparent;
@@ -44,6 +90,7 @@
   border-top: 1px solid var(--hairline);
 }
 
+/* ----- empty state ----- */
 .shows-empty {
   max-width: 520px;
   margin: 0 auto;
@@ -51,11 +98,12 @@
 }
 
 .shows-empty-title {
-  font-family: var(--font-label);
-  font-size: 1.8rem;
-  letter-spacing: 0.06em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--fs-lg);
+  text-transform: uppercase;
   color: var(--text-strong);
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--sp-2);
 }
 
 .shows-empty-text {
@@ -63,12 +111,21 @@
 }
 
 .shows-empty-text a {
-  color: var(--red);
+  color: var(--red-bright);
   text-decoration: none;
   border-bottom: 1px solid transparent;
-  transition: border-color 0.3s;
+  transition: border-color var(--dur-med);
 }
 
 .shows-empty-text a:hover {
   border-bottom-color: currentColor;
+}
+
+@media (max-width: 768px) {
+  .concert-board-head {
+    display: none;
+  }
+  .concert-list {
+    max-height: calc(100svh - var(--nav-h) - 13rem);
+  }
 }

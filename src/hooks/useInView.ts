@@ -1,17 +1,30 @@
 import { useEffect, useRef, useState, RefObject } from 'react';
 
-export function useInView(
-  options: IntersectionObserverInit = {}
-): [RefObject<HTMLDivElement | null>, boolean] {
-  const ref = useRef<HTMLDivElement>(null);
+interface UseInViewOptions extends IntersectionObserverInit {
+  /** Stay true after the first time the element enters view. */
+  once?: boolean;
+}
+
+export function useInView<T extends Element = HTMLDivElement>(
+  options: UseInViewOptions = {}
+): [RefObject<T | null>, boolean] {
+  const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
+    const { once, ...observerOptions } = options;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setInView(entry.isIntersecting);
+        if (once) {
+          if (entry.isIntersecting) {
+            setInView(true);
+            observer.disconnect();
+          }
+        } else {
+          setInView(entry.isIntersecting);
+        }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px', ...options }
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px', ...observerOptions }
     );
 
     const node = ref.current;

@@ -1,135 +1,515 @@
-/* Buttons sit low, below the backdrop logo */
-.home-section .section-inner {
-  justify-content: flex-end;
+/* ----- photo: dimmed, slow Ken Burns zoom, darker at the top (behind the logo)
+   and bottom (behind the button) so the faces in the middle stay lit ----- */
+.home-section .section-bg-img {
+  filter: brightness(0.62) saturate(0.95) contrast(1.05);
+  transform-origin: 50% 40%;
+  animation: homeKenBurns 22s ease-in-out infinite alternate;
 }
 
-.home-content {
+@keyframes homeKenBurns {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+.home-section .section-bg::after {
+  background:
+    linear-gradient(to bottom, rgba(5, 5, 6, 0.85) 0%, rgba(5, 5, 6, 0.35) 38%, transparent 52%, rgba(5, 5, 6, 0.55) 80%, var(--bg) 100%),
+    radial-gradient(ellipse at 50% 30%, rgba(5, 5, 6, 0.45), transparent 60%);
+}
+
+/* ----- layout: logo high over the crowd, button low over the shirts ----- */
+.home-section .section-inner {
+  justify-content: space-between;
+}
+
+.home-layout {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  max-width: 760px;
-  margin: 0 auto 4.25vh;
+  justify-content: space-between;
+  /* Logo sits a little below the nav, button a little above the corner coordinates */
+  padding: clamp(var(--sp-6), 6vh, 4rem) 0 clamp(4rem, 14vh, 8rem);
 }
 
-/* Layering: dark base -> big logo (backdrop) -> band photo at low opacity -> buttons.
-   The photo is taller than the section and shifted up 30% so the band's faces
-   sit ~39% down the screen at every aspect ratio. */
-.home-section .section-bg-img {
-  top: -30%;
-  height: 130%;
-  opacity: 0.4;
-  filter: saturate(0.95);
-}
-
-/* Lighter edge fades than other sections, so they don't dim the logo */
-.home-section .section-bg::after {
-  background:
-    linear-gradient(to bottom, var(--bg) 0%, transparent 12%, transparent 78%, var(--bg) 100%),
-    radial-gradient(ellipse at center, transparent 45%, rgba(5, 5, 6, 0.5) 100%);
-}
-
-/* As big as fits above the buttons: ~58% of the screen height, never wider than 92vw */
-.home-backdrop-logo {
-  position: absolute;
-  left: 50%;
-  top: 44%;
-  width: min(92vw, 85svh);
+.home-logo {
+  width: min(30vw, 46svh);
+  min-width: 260px;
   height: auto;
-  transform: translate(-50%, -50%);
-  animation: fadeIn 1.2s ease both;
+  filter: drop-shadow(0 6px 28px rgba(0, 0, 0, 0.65));
+  animation: homeLogoIn 1.4s var(--ease) 0.15s both;
 }
 
-@media (max-width: 768px) {
-  .home-backdrop-logo {
-    top: 40%;
-  }
-  /* Portrait photo (home-hero-portrait.jpg): all 5 fit the width, and their faces
-     sit ~69% down the shot. Nudged up (no zoom, so nobody gets cropped) so the
-     faces land in the gap between the logo and "Next Shows" (~62% down) rather
-     than behind the logo; the crowd fills in behind the logo instead. The lower
-     edge fades out under the buttons. */
-  .home-section .section-bg-img {
-    top: -7%;
-    height: 100%;
-    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
-  }
-  .home-content {
-    margin-bottom: 17vh;
-  }
-}
-
-.home-cta.btn {
-  font-size: 1rem;
-  padding: 0.7rem 1.8rem;
-  animation: fadeInUp 1s var(--ease) 0.3s both;
-}
-
-.home-socials {
-  justify-content: center;
-  gap: 0.6rem;
-  margin-top: 1.35rem;
-  animation: fadeInUp 1s var(--ease) 0.5s both;
-}
-
-.home-socials .social-link {
-  width: 36px;
-  height: 36px;
-}
-
-.home-socials .social-link-icon {
-  width: 16px;
-  height: 16px;
-}
-
-@keyframes fadeInUp {
+@keyframes homeLogoIn {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    filter: blur(14px) drop-shadow(0 6px 28px rgba(0, 0, 0, 0.65));
+    transform: translateY(24px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    filter: blur(0) drop-shadow(0 6px 28px rgba(0, 0, 0, 0.65));
+    transform: none;
   }
 }
 
+/* ----- tagline under the logo: mono, flanked by vermilion rules that draw outward ----- */
+.home-brand,
+.home-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.home-brand {
+  gap: var(--sp-4);
+}
+
+.home-action {
+  gap: var(--sp-4);
+}
+
+.home-tagline {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--text-strong);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+  animation: fadeIn 0.8s ease 1s both;
+}
+
+.home-tagline::before,
+.home-tagline::after {
+  content: '';
+  width: var(--sp-10);
+  height: 1px;
+  background: var(--red);
+  animation: homeRuleIn 0.9s var(--ease) 1.2s both;
+}
+
+.home-tagline::before {
+  background: linear-gradient(90deg, transparent, var(--red));
+  transform-origin: right;
+}
+
+.home-tagline::after {
+  background: linear-gradient(90deg, var(--red), transparent);
+  transform-origin: left;
+}
+
+@keyframes homeRuleIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ----- next-show readout above the button: a small dark HUD strip with a blinking light ----- */
+.home-next {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: rgba(5, 5, 6, 0.6);
+  border: 1px solid var(--hairline);
+  animation: homeCtaIn 0.9s var(--ease) 0.75s both;
+}
+
+.home-next-light {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red-bright);
+  box-shadow: 0 0 8px var(--red-bright);
+  animation: homeNextBlink 1.8s steps(2, jump-none) infinite;
+}
+
+@keyframes homeNextBlink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.home-next-date {
+  font-weight: 500;
+  color: var(--red-bright);
+}
+
+.home-next-place {
+  color: var(--text-strong);
+}
+
+/* The button arrives last, its brackets lock on, then one glow pulse */
+.home-cta {
+  position: relative;
+  padding: var(--sp-2);
+  animation: homeCtaIn 0.9s var(--ease) 0.9s both;
+  --reveal-delay: 1.1s;
+}
+
+.home-cta .btn {
+  animation: homeCtaPulse 1.6s ease-out 1.7s 1 both;
+}
+
+@keyframes homeCtaIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes homeCtaPulse {
+  0% {
+    filter: drop-shadow(0 0 0 rgba(200, 39, 14, 0));
+  }
+  35% {
+    filter: drop-shadow(0 0 18px rgba(232, 69, 42, 0.75));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 rgba(200, 39, 14, 0));
+  }
+}
+
+/* Brackets start parked until the button has arrived */
+.home-cta .brk--tl {
+  animation: homeBrkTl 0.8s var(--ease) 1.2s both;
+}
+
+.home-cta .brk--br {
+  animation: homeBrkBr 0.8s var(--ease) 1.2s both;
+}
+
+@keyframes homeBrkTl {
+  from {
+    opacity: 0;
+    transform: translate(-16px, -16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes homeBrkBr {
+  from {
+    opacity: 0;
+    transform: translate(16px, 16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ----- HUD coordinates in the bottom corners ----- */
+.home-hud {
+  position: absolute;
+  bottom: var(--sp-6);
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  color: var(--text-muted);
+  animation: fadeIn 1s ease 1.6s both;
+}
+
+.home-hud--left {
+  left: max(var(--gutter), calc((100% - var(--content-max)) / 2));
+}
+
+.home-hud--right {
+  right: max(var(--gutter), calc((100% - var(--content-max)) / 2));
+}
+
+/* ----- scroll hint (tall screens only) ----- */
 .scroll-indicator {
   position: absolute;
-  bottom: 0.75rem;
+  bottom: var(--sp-4);
   left: 50%;
+  z-index: 1;
   transform: translateX(-50%);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0.5rem;
-  animation: bounceArrow 2.4s ease-in-out infinite;
+  animation:
+    fadeIn 1s ease 2s both,
+    bounceArrow 2.4s ease-in-out 2s infinite;
 }
 
 .scroll-arrow {
   display: block;
-  width: 18px;
-  height: 18px;
-  border-right: 2px solid rgba(255, 255, 255, 0.7);
-  border-bottom: 2px solid rgba(255, 255, 255, 0.7);
-  transform: rotate(45deg);
+  width: 12px;
+  height: 12px;
+  border-right: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.75);
+  transform: rotate(45deg) translate(-3px, -3px);
 }
 
 @keyframes bounceArrow {
   0%,
   100% {
     transform: translateX(-50%) translateY(0);
-    opacity: 0.6;
   }
   50% {
-    transform: translateX(-50%) translateY(8px);
-    opacity: 1;
+    transform: translateX(-50%) translateY(6px);
   }
 }
 
-/* Short screens: the socials sit too close to it, and "Next Shows" does the same job */
 @media (max-height: 760px) {
   .scroll-indicator {
     display: none;
+  }
+}
+
+/* ----- phones: portrait photo, all five members fit the width; faces sit ~63–75%
+   down, so the logo goes over the ceiling and the button over the shirts ----- */
+@media (max-width: 768px) {
+  .home-section .section-bg-img {
+    object-position: center 60% !important;
+  }
+  .home-section .section-bg::after {
+    background:
+      linear-gradient(to bottom, rgba(5, 5, 6, 0.7) 0%, rgba(5, 5, 6, 0.2) 40%, transparent 55%, rgba(5, 5, 6, 0.6) 86%, var(--bg) 100%);
+  }
+  .home-logo {
+    width: min(78vw, 360px);
+    min-width: 0;
+  }
+  .home-layout {
+    padding-top: clamp(var(--sp-6), 7svh, 4rem);
+    padding-bottom: clamp(var(--sp-8), 6svh, var(--sp-12));
+  }
+  .home-hud {
+    display: none;
+  }
+}
+
+/* Landscape phones: short and wide — shrink the logo so the button still fits */
+@media (max-height: 500px) and (orientation: landscape) {
+  .home-logo {
+    width: auto;
+    height: 38svh;
+    min-width: 0;
+  }
+  .home-layout {
+    padding: var(--sp-2) 0 var(--sp-4);
+  }
+  .home-hud {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   Desktop cursor stage (mouse / trackpad only: data-interactive is set
+   by useHomePointer). Variables come from that hook.
+   ===================================================================== */
+.home-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The photo goes darker; the stage light brings it back around the cursor */
+.home-section[data-interactive] .section-bg-img {
+  filter: brightness(0.38) saturate(0.7) contrast(1.05);
+}
+
+/* A full-brightness copy of the photo, masked to a soft circle at the cursor.
+   Same fit, position and Ken Burns zoom as the photo underneath, so they line up.
+   z-index 1 lifts the beam above the edge fades, so it cuts through them like a light. */
+.home-stage {
+  --spot: 300px;
+}
+
+.home-spotlight {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transform-origin: 50% 40%;
+  animation: homeKenBurns 22s ease-in-out infinite alternate;
+  filter: brightness(0.95) saturate(1.15) contrast(1.05);
+  -webkit-mask-image: radial-gradient(circle var(--spot, 260px) at var(--mx, 50%) var(--my, 62%), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  mask-image: radial-gradient(circle var(--spot, 260px) at var(--mx, 50%) var(--my, 62%), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+}
+
+.section:not(.is-live) .home-spotlight {
+  animation-play-state: paused;
+}
+
+/* A warm vermilion haze at the edge of the beam */
+.home-stage::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: radial-gradient(circle calc(var(--spot, 260px) * 1.5) at var(--mx, 50%) var(--my, 62%), rgba(200, 39, 14, 0.14), transparent 70%);
+  mix-blend-mode: screen;
+}
+
+/* ----- reticle + crosshairs: above the edge fades, below the logo/button ----- */
+.home-crosshair,
+.home-reticle,
+.home-readout {
+  position: absolute;
+  z-index: 2;
+  opacity: calc(var(--on, 0) * 1);
+  transition: opacity var(--dur-med) ease;
+}
+
+.home-crosshair--x {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12) 20%, rgba(255, 255, 255, 0.12) 80%, transparent);
+  transform: translateY(var(--ry, 50%));
+}
+
+.home-crosshair--y {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.12) 20%, rgba(255, 255, 255, 0.12) 80%, transparent);
+  transform: translateX(var(--rx, 50%));
+}
+
+.home-reticle {
+  left: 0;
+  top: 0;
+  width: var(--rw, 56px);
+  height: var(--rh, 56px);
+  transform: translate(calc(var(--rx, 0px) - 50%), calc(var(--ry, 0px) - 50%));
+}
+
+.home-reticle-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--red-bright);
+}
+
+.home-reticle-corner--tl {
+  top: 0;
+  left: 0;
+  border-top-width: var(--bracket-w);
+  border-left-width: var(--bracket-w);
+}
+
+.home-reticle-corner--tr {
+  top: 0;
+  right: 0;
+  border-top-width: var(--bracket-w);
+  border-right-width: var(--bracket-w);
+}
+
+.home-reticle-corner--bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: var(--bracket-w);
+  border-left-width: var(--bracket-w);
+}
+
+.home-reticle-corner--br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: var(--bracket-w);
+  border-right-width: var(--bracket-w);
+}
+
+/* Centre dot: slowly pulses */
+.home-reticle-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  background: var(--red-bright);
+  box-shadow: 0 0 10px var(--red-bright);
+  animation: reticlePulse 1.6s ease-in-out infinite;
+}
+
+@keyframes reticlePulse {
+  50% {
+    transform: scale(1.8);
+    opacity: 0.5;
+  }
+}
+
+/* Live coordinates, riding just below-right of the reticle */
+.home-readout {
+  left: 0;
+  top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  letter-spacing: var(--track-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+  transform: translate(calc(var(--rx, 0px) + var(--rw, 56px) / 2 + 10px), calc(var(--ry, 0px) + var(--rh, 56px) / 2 - 4px));
+}
+
+/* While the reticle frames the CTA, hide the dot and readout */
+.home-section:has(.home-cta:hover) .home-reticle-dot,
+.home-section:has(.home-cta:hover) .home-readout {
+  opacity: 0;
+}
+
+/* The CTA's own brackets give way to the reticle while hovered */
+.home-section[data-interactive] .home-cta:hover .brk {
+  opacity: 0;
+}
+
+/* ----- the logo fades out while the cursor is over it, so the stage light can
+   show the crowd underneath; it fades back when the cursor leaves ----- */
+.home-logo-wrap {
+  transition: opacity 0.6s var(--ease);
+}
+
+.home-section[data-interactive] .home-logo-wrap:hover {
+  opacity: 0.06;
+}
+
+/* ----- parallax: the button drifts gently against the cursor (the logo stays put) ----- */
+.home-parallax {
+  transition: transform 0.2s linear;
+}
+
+.home-section[data-interactive] .home-parallax--cta {
+  transform: translate(calc(var(--px, 0) * -8px), calc(var(--py, 0) * -5px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-reticle-dot {
+    animation: none;
   }
 }

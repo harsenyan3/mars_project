@@ -7,15 +7,15 @@ External material the project relies on or was shaped by. Add an entry when you 
 | Reference | Used for |
 |---|---|
 | Three tour-page screenshots shared by the band (2026-10-28), one of them The Gringos' site | Shows section layout: dated rows, city + venue, a right-aligned tickets button, hairline dividers (SHOW-1) |
-| Apple "Liquid Glass" design language (WWDC 2025) — [HIG: Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Glass panels, blur/saturation, highlights, fluid motion (VIS-1) |
+| Apple "Liquid Glass" design language (WWDC 2025) — [HIG: Materials](https://developer.apple.com/design/human-interface-guidelines/materials) | Glass panels, blur/saturation, highlights, fluid motion (VIS-1 until Dec 2026; superseded) |
+| Spacecraft / mission-control HUD interfaces (general genre, no single source); mockups in `docs/superpowers/specs/2026-12-14-site-redesign-design.md` | Corner brackets, chamfered buttons, mono coordinates, decode-text labels (VIS-1, ANIM-*) |
 
 ## Runtime services
 
 | Service | Notes |
 |---|---|
 | [EmailJS](https://www.emailjs.com/docs/rest-api/send/) — REST `POST /api/v1.0/email/send` | Contact form delivery. IDs in `src/config/emailjs.ts` are public by design. |
-| [Google Fonts](https://fonts.google.com/) — [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Bebas Neue](https://fonts.google.com/specimen/Bebas+Neue) | Body and label fonts, loaded via `<link>` in `index.html` |
-| [cdnfonts — Rockybilly](https://www.cdnfonts.com/rockybilly.font) | Headline font. A fragile third-party CDN: check it first if headings fall back to cursive. |
+| [Google Fonts](https://fonts.google.com/) — [Unbounded](https://fonts.google.com/specimen/Unbounded), [Manrope](https://fonts.google.com/specimen/Manrope), [Roboto Mono](https://fonts.google.com/specimen/Roboto+Mono) | Display, body and technical-text fonts, one `<link>` in `index.html`. (Rockybilly from cdnfonts.com, Bebas Neue and Space Grotesk were removed in the Dec 2026 redesign.) |
 
 ## Tooling & libraries
 
