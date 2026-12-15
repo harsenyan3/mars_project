@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type RefObject } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Navbar } from './components/layout/Navbar';
 import { MobileMenu } from './components/layout/MobileMenu';
 import { Footer } from './components/layout/Footer';
@@ -54,6 +55,8 @@ function App() {
 
       {/* Vercel Web Analytics: cookieless page-view counts, reported only on the deployed site */}
       <Analytics />
+      {/* Vercel Speed Insights: real-visitor Core Web Vitals (LCP, INP, CLS…), also deployed-site only */}
+      <SpeedInsights />
     </div>
   );
 }

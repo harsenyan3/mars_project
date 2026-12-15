@@ -135,7 +135,7 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
   - the active nav item has `aria-current`
   - focus is visible
 - **Q-5 Mobile:** form inputs are at least 16px so iOS doesn't zoom in on focus, and layouts use `svh` units so Safari's toolbar doesn't cause jumps.
-- **Q-8 Slow connections (phones first):** on a phone at 1.6 Mbps the landing photo is fully in within ~2 s, and the first screen downloads ≈0.5 MB or less (measured 2026-12-15: 1.5 s, 503 KB, down from 6.3 s and 1.8 MB).
+- **Q-8 Slow connections (phones first):** on a phone at 1.6 Mbps the landing photo is fully in within ~2 s, and the first screen downloads ≈0.5 MB or less (measured 2026-12-15: 1.5 s, 503 KB, down from 6.3 s and 1.8 MB). Vercel Speed Insights reports real visitors' Core Web Vitals, so check its phone numbers after changes to the landing.
   - Something is on screen from the first paint: a blurred, inlined placeholder of the landing photo until the real one fades in. Never a blank box.
   - The landing photo and logo are preloaded at high priority. Every other section's photo is lazy and low priority.
   - Photos ship as WebP, sized for their slot: phones get their own portrait versions. Logos are palette PNGs, and the nav/footer use a 300px copy.

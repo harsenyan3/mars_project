@@ -40,6 +40,7 @@ Check `docs/Lessons.md` before touching anything it mentions (fonts, tests setup
 - Testing: Vitest 5 (jsdom) + `@testing-library/react` + `@testing-library/jest-dom` 7. The setup file is `src/test/setup.ts`; it imports `@testing-library/jest-dom/vitest`, which is jest-dom 7's Vitest entry, and stubs `IntersectionObserver`. `globals: true`, so `test`/`expect`/`describe` need no imports. The matcher types come from `"types": [..., "@testing-library/jest-dom"]` in `tsconfig.json`.
 - Linting: flat-config ESLint 10 using core `defineConfig`/`globalIgnores` from `eslint/config`. **Not** `tseslint.config()`, which is deprecated. `typescript-eslint` recommended + `eslint-plugin-react-hooks`, deliberately limited to `rules-of-hooks` (error) and `exhaustive-deps` (warn) rather than the v7 `recommended` preset. That preset adds React-Compiler rules (`react-hooks/refs`, `react-hooks/set-state-in-effect`) that flag two intentional patterns: section refs passed as props from `App.tsx`, and the module-level scroll-direction singleton in `AnimatedSection.tsx`. Revisit those two spots before "upgrading" the preset.
 - **Vercel Web Analytics** (Dec 2026): `<Analytics />` from `@vercel/analytics/react`, rendered once at the end of `App.tsx`. Cookieless page views; it only reports from the deployed site, and only once Analytics is enabled in the Vercel project's dashboard.
+- **Vercel Speed Insights** (Dec 2026): `<SpeedInsights />` from `@vercel/speed-insights/react`, next to `<Analytics />`. Measures Core Web Vitals (LCP, INP, CLS, FCP, TTFB) from real visitors, per page and device type; same rules: deployed site only, once Speed Insights is enabled in the dashboard. It replaces what the removed `web-vitals` call never did.
 - Removed as unused CRA leftovers: `web-vitals` (`reportWebVitals()` was called with no callback) and `@testing-library/user-event` (never imported). Re-add `user-event@14` if you write form-interaction tests.
 - Dependency status as of 2026-10-28: every package is at its latest version (except TS, see above), and a clean install prints no deprecation warnings. On 2026-12-14, `npm audit fix` cleared new cross-spawn/minimatch advisories in the lint tooling (lockfile only; see `docs/Sources.md`). `npm audit` reports 0 vulnerabilities.
 - `package.json` has `"allowScripts": { "fsevents": false }` (npm 11's install-script approvals). fsevents, Vite's macOS file watcher, ships a prebuilt `fsevents.node`, so its implicit `node-gyp rebuild` never needs to run. The deny entry just silences npm's "install scripts not yet covered" warning.
@@ -66,7 +67,7 @@ The root holds only files that tools require there: `index.html` (Vite entry, lo
 ```
 src/
   main.tsx                   entry: createRoot + StrictMode, imports styles/tokens.css + styles/global.css
-  App.tsx                    composition only: section refs, scroll spy, mobile-menu open state, layout, <Analytics />
+  App.tsx                    composition only: section refs, scroll spy, mobile-menu open state, layout, <Analytics /> + <SpeedInsights />
   vite-env.d.ts              vite/client ambient types (image imports, import.meta.env)
 
   types/index.ts             Concert, BandMember, ContactFormData, SectionKey
