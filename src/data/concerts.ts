@@ -40,6 +40,14 @@ const concertsRaw: Concert[] = [
     time: 'TBA',
     ticketed: false,
   },
+  {
+    date: 'Jan 8, 2027',
+    venue: 'You42 Studios · co-headlining with Dune Dogs',
+    location: 'Roswell, GA',
+    time: 'TBA',
+    ticketed: false,
+    label: 'Details soon',
+  },
 ];
 
 // Soonest first, today onward (evaluated on page load)
