@@ -10,6 +10,18 @@ Each entry follows this format:
 
 ---
 
+### 2026-12-14 — The contact form died silently when Google revoked EmailJS's Gmail access
+**What happened:** Every message failed with a generic alert. EmailJS's real error only showed when called from the site's own origin: a request with the real service and user IDs but a *fake* template ID answered "template not found" (so the account and service were fine, and nothing was sent), and one labelled real send answered `412 Gmail_API: Invalid grant. Please reconnect your Gmail account`. Nobody knew until a band member tried the form.
+**Rule:** Anything that sends mail through a personal Gmail can lose its grant without warning. The contact backend now keeps a database copy, reports auto-reply failures in the band's copy of each message, and checks the Gmail login daily with an alert sent through a different provider (Resend). Diagnose third-party send failures by reading the provider's response body, not the UI's generic message.
+
+### 2026-12-14 — Vercel functions need `.js` on every relative import
+**What happened:** With `"type": "module"`, Vercel compiles each file in `api/` separately and runs it as a native ES module, where `import './_lib/mail'` fails with `ERR_MODULE_NOT_FOUND`. Vitest and `tsc` (bundler resolution) resolve extensionless imports, so tests and CI were green while every function would have crashed. Caught in review, then reproduced by compiling `api/` with `tsc` and importing it in plain Node.
+**Rule:** Write relative imports in `api/` and the `src/` files it shares as `./x.js` (TS maps them to `x.ts`). `api/_tests/esmImports.test.ts` fails the build on a missing extension.
+
+### 2026-12-14 — Supabase secret keys go in `apikey`, not `Authorization`
+**What happened:** Supabase's newer `sb_secret_…` keys aren't JWTs; anything that verifies `Authorization: Bearer <key>` as a JWT rejects them. Supabase's docs say to send them on `apikey` only.
+**Rule:** `api/_lib/supabase.ts` always sends `apikey`, and adds `Authorization: Bearer` only for a legacy service-role key (a JWT, starting `eyJ`).
+
 ### 2026-12-14 — Classes added from JS vanish when React re-renders
 **What happened:** The Home cursor effect added `is-interactive` to the `<section>` with `classList.add`. `Section` re-renders when its `is-live` state flips, React rewrote `className`, and the class (with the darker photo and parallax) silently disappeared.
 **Rule:** Never `classList.add` on an element React renders a `className` for. Use a `data-*` attribute (React leaves unmanaged attributes alone) or put the class in the JSX. Inline CSS variables via `style.setProperty` are safe only on elements without a React `style` prop.

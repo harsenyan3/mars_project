@@ -1,6 +1,6 @@
 # mars-project
 
-Marketing site for MARS Project, an Atlanta-based live band (marsprojectatl). Single-page React app: one scrolling page with four full-screen sections (Home, Shows, About, Contact) and a scroll-spy navbar. Vite + TypeScript, no router, no backend — the contact form posts straight to EmailJS from the browser.
+Marketing site for MARS Project, an Atlanta-based live band (marsprojectatl). Single-page React app: one scrolling page with four full-screen sections (Home, Shows, About, Contact) and a scroll-spy navbar. Vite + TypeScript, no router. The only backend is a few Vercel functions in `api/` behind the contact form: they save each message to Supabase, email the band through Resend, auto-reply from the band Gmail, and run a daily health check that emails an alert when one of those breaks.
 
 Read this file before exploring the codebase; it should cover most orientation questions without needing to open every file. It's the single source of agent instructions: `CLAUDE.md` only imports it (`@AGENTS.md`), so edit this file, not that one.
 
@@ -27,8 +27,15 @@ Check `docs/Lessons.md` before touching anything it mentions (fonts, tests setup
 - **TypeScript is pinned to exactly `6.0.3`, on purpose.** TS 7 is out, but `typescript-eslint` 8.x declares `typescript >=4.8.4 <6.1.0`. Don't bump to 7 until typescript-eslint supports it.
 - React 19, function components + hooks only. **No `forwardRef`.** Section components take `ref` as a regular prop (`ref?: Ref<HTMLElement>`), which is React 19's replacement.
 - Plain CSS per component (no CSS-in-JS, no Tailwind, no CSS modules), driven by design tokens in `src/styles/tokens.css`.
-- `lucide-react` (v1.x) for UI icons (Mail, Phone, Link, ArrowUpRight). **v1 dropped all brand/logo icons**, so the Instagram and TikTok glyphs are hand-rolled SVGs in `components/common/SocialIcons.tsx`.
-- EmailJS (`api.emailjs.com/api/v1.0/email/send`) for the contact form. Its IDs live in `src/config/emailjs.ts` and are client-safe by design (EmailJS's model), not secrets. If they ever need to vary per environment, use Vite's `import.meta.env.VITE_*` (not CRA's `REACT_APP_*`).
+- `lucide-react` (v1.x) for UI icons (Mail, Link, ArrowUpRight). **v1 dropped all brand/logo icons**, so the Instagram and TikTok glyphs are hand-rolled SVGs in `components/common/SocialIcons.tsx`.
+- **Contact backend (Dec 2026; replaced EmailJS, whose Gmail grant was revoked).** Vercel functions in `api/`, Node runtime, Web-standard `export default { fetch(request) }`. Design: `docs/superpowers/specs/2026-12-14-contact-backend-design.md`.
+  - **Supabase** (free plan) stores messages in `contact_messages` (migration in `supabase/migrations/`). Reached over PostgREST with `fetch`; the secret key goes in `apikey` (plus `Authorization` only for a legacy JWT key; see Lessons). Every relative import in `api/` ends in `.js` (Vercel runs native ESM; see Lessons). Provider calls time out after 8 s. RLS on, no policies: only the server key can read/write. The free plan pauses after ~a week idle; the daily cron's read keeps it awake.
+  - **Resend** emails the band (from `onboarding@resend.dev`, which only delivers to the Resend account's own address, so the account is the band Gmail) and sends the alert emails. Needs a **full-access** key so the health check can verify it.
+  - **Gmail SMTP** (`nodemailer`, app password) sends the fixed auto-reply. Google revokes app passwords when the account password changes; the daily check catches that.
+  - Spam: honeypot field (input `mp_hp_note`, sent as `company`; named so browsers don't autofill it), minimum 3 s fill time (a missing timer counts as a bot), control characters stripped, 5 messages/sender/10 min (by salted IP hash, counted in Supabase, in-memory fallback), 50 auto-replies/UTC day. The auto-reply never contains visitor input and only goes out once the message is saved, so a failed save can't be used to make the band Gmail mail strangers. Spam drops are logged (reason only).
+  - Alerts: Vercel Cron `0 14 * * *` → `/api/cron/daily` emails the band via Resend when a check fails; `.github/workflows/health.yml` calls `/api/health` daily as the backup (GitHub disables it after 60 days without repo activity, since the repo is public).
+  - Env vars (Vercel, Production + Preview): `CONTACT_TO_EMAIL`, `RESEND_API_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `IP_HASH_SALT`, `CRON_SECRET`, `HEALTH_CHECK_SECRET`; GitHub Actions secret `HEALTH_CHECK_SECRET` (and optional repo variable `SITE_URL`). Names are in `.env.example`. Never prefix them `VITE_`: that would ship them to the browser.
+  - Validation lives once in `src/utils/contactValidation.ts`, shared by the form and the server; site facts the server needs (URL, email, socials) are in `src/data/site.ts`, which must stay free of React/icon imports.
 - Testing: Vitest 5 (jsdom) + `@testing-library/react` + `@testing-library/jest-dom` 7. The setup file is `src/test/setup.ts`; it imports `@testing-library/jest-dom/vitest`, which is jest-dom 7's Vitest entry, and stubs `IntersectionObserver`. `globals: true`, so `test`/`expect`/`describe` need no imports. The matcher types come from `"types": [..., "@testing-library/jest-dom"]` in `tsconfig.json`.
 - Linting: flat-config ESLint 10 using core `defineConfig`/`globalIgnores` from `eslint/config`. **Not** `tseslint.config()`, which is deprecated. `typescript-eslint` recommended + `eslint-plugin-react-hooks`, deliberately limited to `rules-of-hooks` (error) and `exhaustive-deps` (warn) rather than the v7 `recommended` preset. That preset adds React-Compiler rules (`react-hooks/refs`, `react-hooks/set-state-in-effect`) that flag two intentional patterns: section refs passed as props from `App.tsx`, and the module-level scroll-direction singleton in `AnimatedSection.tsx`. Revisit those two spots before "upgrading" the preset.
 - Removed as unused CRA leftovers: `web-vitals` (`reportWebVitals()` was called with no callback) and `@testing-library/user-event` (never imported). Re-add `user-event@14` if you write form-interaction tests.
@@ -37,7 +44,8 @@ Check `docs/Lessons.md` before touching anything it mentions (fonts, tests setup
 
 ## Commands
 
-- `npm run dev` (or `npm start`) — dev server
+- `npm run dev` (or `npm start`) — dev server (front end only: Vite doesn't serve `api/`, so the form can't send)
+- `npx vercel dev` — site plus the `api/` functions locally, reading a gitignored `.env` (copy `.env.example`)
 - `npm run build` — type-checks (`tsc -b`) then builds via Vite into `build/` (kept as `build/` rather than Vite's default `dist/` to match prior hosting assumptions)
 - `npm run preview` — serves the production build locally
 - `npm test` — Vitest single run; `npm run test:watch` for watch mode
@@ -47,11 +55,11 @@ Check `docs/Lessons.md` before touching anything it mentions (fonts, tests setup
   - `audit`: `npm audit --audit-level=moderate`.
 
   Node comes from `.nvmrc`, so bumping Node means editing only that file. The weekly run exists to catch new advisories against unchanged deps. If `audit` goes red without a code change, that's why.
-- `npx tsc -b` — type-check only. Uses build-mode project references: `tsconfig.json` covers `src/`, `tsconfig.node.json` covers `vite.config.ts`. Both write their `.tsbuildinfo` into `node_modules/.tmp/`, so nothing lands at the repo root.
+- `npx tsc -b` — type-check only. Uses build-mode project references: `tsconfig.json` covers `src/`, `tsconfig.node.json` covers `vite.config.ts`, `tsconfig.api.json` covers `api/` plus the plain `src/` modules it imports (Node types, no DOM). Both write their `.tsbuildinfo` into `node_modules/.tmp/`, so nothing lands at the repo root.
 
 ## Structure
 
-The root holds only files that tools require there: `index.html` (Vite entry, loads `/src/main.tsx` and the web fonts), `vite.config.ts` (Vite + Vitest config), `tsconfig*.json`, `eslint.config.js`, `package*.json`, `.nvmrc`, plus `public/` and `src/`. Editor folders (`.idea/`, `.vscode/`) and `.DS_Store` are gitignored.
+The root holds only files that tools require there: `index.html` (Vite entry, loads `/src/main.tsx` and the web fonts), `vite.config.ts` (Vite + Vitest config), `tsconfig*.json`, `eslint.config.js`, `package*.json`, `.nvmrc`, `vercel.json`, `.env.example`, plus `public/`, `src/`, `api/` (Vercel functions: `contact.ts`, `health.ts`, `cron/daily.ts`; shared code in `api/_lib/`, server tests in `api/_tests/`. Underscore folders aren't turned into routes, so never put a test or helper directly in `api/`) and `supabase/migrations/` (SQL the band runs once in the Supabase SQL editor). Editor folders (`.idea/`, `.vscode/`) and `.DS_Store` are gitignored.
 
 ```
 src/
@@ -59,22 +67,22 @@ src/
   App.tsx                    composition only: section refs, scroll spy, mobile-menu open state, layout
   vite-env.d.ts              vite/client ambient types (image imports, import.meta.env)
 
-  config/emailjs.ts          EmailJS service/template/user IDs
   types/index.ts             Concert, BandMember, ContactFormData, SectionKey
   data/
     concerts.ts              hardcoded show list → exports `upcomingConcerts` (past shows filtered out,
                               soonest first, evaluated at page load). Old entries stay as a record.
     bandMembers.ts           roster + member photo imports
     socials.ts               Instagram / TikTok / Linktree — single source for every social link on the site
-    contact.ts               CONTACT_EMAIL + contactMethods (email, phone, Instagram)
+    contact.ts               CONTACT_EMAIL + contactMethods (email, Instagram; no phone number, by the band's request)
     navigation.ts            NAV_ITEMS (shared by Navbar + MobileMenu)
   hooks/
     useInView.ts             IntersectionObserver wrapper (generic element type, optional `once`): AnimatedSection,
                               ScrambleText, and Section's pause-ambient-loops-off-screen
     useMediaQuery.ts         useMediaQuery(query) + prefersReducedMotion()
     useScrollSpy.ts          returns the active SectionKey (the section covering the top ~40% of the viewport)
-    useContactForm.ts        contact form state, validation, submit, success flash
-  services/sendContactEmail.ts   the EmailJS fetch call
+    useContactForm.ts        contact form state, shared validation, inline error, honeypot, double-submit guard,
+                              success flash
+  services/sendContactMessage.ts   POST /api/contact; throws with the message to show the visitor
   utils/
     formatPhone.ts (+ .test)     "(404) 555-1234" input masking, phoneDigits()
     concertDates.ts (+ .test)    parseConcertDate, isUpcoming, formatConcertDate → { monthDay: 'NOV 13', year }
@@ -158,7 +166,7 @@ public/                      served verbatim at the site root: favicon.png, appl
 ## Data flow / state ownership
 
 - `App.tsx` owns the section refs and the mobile-menu open/closed flag. `useScrollSpy` derives `activeSection` from the refs.
-- Contact-form state is local to the Contact section via `useContactForm`; nothing else needs it.
+- Contact-form state is local to the Contact section via `useContactForm`; nothing else needs it. Submitting posts to `/api/contact` (see the contact backend under Stack); errors show inline above the button, never as `alert()`.
 - There's no context and no state library.
 - Section refs: `App.tsx` creates one `useRef<HTMLElement>(null)` per section and passes it as each section's `ref` prop, which `Section` forwards to its `<section>`. `useScrollSpy` reads `.offsetTop`/`.offsetHeight` off those refs on scroll. `scrollTo(section)` calls `.scrollIntoView()` on them.
 - Concerts and band members are static data files. Updating the schedule or roster means editing `src/data/*.ts` and redeploying.
@@ -192,5 +200,6 @@ public/                      served verbatim at the site root: favicon.png, appl
 
 - **Security (handled 2026-08-27, verify it stayed fixed):** `src/token.txt` used to contain what looked like a live GitHub personal access token, committed to git history. It's been deleted and `.gitignore`d. The token itself still needs revoking on GitHub (Settings → Developer settings → tokens) if that hasn't happened; deleting the file doesn't remove it from past commits.
 - **Image weight:** member photos are 85–160 KB each; the About planet renders are ~220 KB (desktop) and ~145 KB (phones) (Dec 2026). `home-hero.jpg` (1448×1086, ~250 KB) is soft on big screens; a ≥2400px replacement from the band would help. `shows-bg.jpg` (~0.9 MB) is now the heaviest asset.
-- Tests: App smoke tests (home heading + "See shows", full footer) plus unit tests for `formatPhone`, `concertDates` and `scramble`. There's no coverage of the contact form flow, scroll spy or section rendering yet.
+- Tests: App smoke tests (home heading + "See shows", full footer); unit tests for `formatPhone`, `concertDates`, `scramble` and `contactValidation`; `useContactForm`; and the whole contact backend in `api/_tests/` (endpoint outcomes, spam rules, rate limits, Supabase/Resend/Gmail calls, cron + health). No coverage of scroll spy or section rendering yet.
+- **Contact backend setup (band, outside the repo):** Gmail 2-Step Verification + app password; a Resend account on the band Gmail with a full-access key; a Supabase project with `supabase/migrations/*.sql` run once; the env vars above in Vercel; `HEALTH_CHECK_SECRET` in GitHub Actions secrets. Until the Vercel vars are set, the form answers with an error, so set them before merging and test on the PR preview.
 - No router: adding a second real page (press kit, blog) means pulling in `react-router` rather than extending the section pattern.

@@ -7,6 +7,7 @@
 *.tsbuildinfo
 
 # env files (only VITE_-prefixed vars are exposed to the client)
+.env
 .env.local
 .env.*.local
 

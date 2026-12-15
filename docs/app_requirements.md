@@ -65,12 +65,16 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
 - **ABOUT-4** Layout: on desktop, story and members sit side by side, with members in a 3×2 grid, and the story card's top and bottom edges line up exactly with the grid's. On mobile, the story comes first (heading centered) and members follow in a centered carousel: the selected member is full size with a red glow and its caption, neighbors are shrunk, dimmed and peek in from both sides. Left and right arrows step one member at a time and loop (next on the last member returns to the first, previous on the first goes to the last); swiping and tapping a neighbor also select.
 
 ### Contact
-- **CON-1** Booking heading, contact methods (email, phone, Instagram) and a message form (name, email, phone, message).
+- **CON-1** Booking heading, contact methods (email and Instagram only; the band's phone number was removed on 2026-12-14) and a message form (name, email, phone, message).
 - **CON-2** Validation:
   - all fields are required
   - the email must be valid
   - the phone number must be 10 US digits, auto-formatted as `(404) 555-1234`
-- **CON-3** The form submits through EmailJS straight from the browser (no backend). Success shows a full-screen "Message sent" confirmation for about 2 seconds. Failure shows an error naming the fallback email address.
+- **CON-3** The form posts to the site's own backend (`POST /api/contact`, a Vercel function), which validates everything again on the server. Success shows a full-screen "Message sent" confirmation for about 2 seconds. Validation and sending errors show inline above the button (mono, vermilion, `role="alert"`), never as browser pop-ups; a sending failure names the fallback email address. "Message sent" appears only when the message was saved or delivered to the band.
+- **CON-6** Every accepted message is saved to Supabase (`contact_messages`) and emailed to the band (marsprojectatl@gmail.com) through Resend, with Reply-To set to the sender so the band can just hit Reply. Either one succeeding counts as success.
+- **CON-7** The sender gets a fixed auto-reply from the band Gmail ("Thanks for reaching out to MARS Project"). It never repeats anything the visitor typed, and it's sent only after the message is saved to the database. An auto-reply failure never fails the submission; the band's copy of the message says it failed and how to fix it.
+- **CON-8** Spam protection without CAPTCHAs: a hidden honeypot field, a 3-second minimum fill time (both answered as if sent), at most 5 messages per sender per 10 minutes, and at most 50 auto-replies per day.
+- **CON-9** A daily check (Vercel Cron) verifies Supabase, the Gmail login and the Resend key, and emails the band an alert through Resend when any fails (for example after a Gmail password change revokes the app password). The same read keeps the free Supabase project from pausing. A daily GitHub Actions health check is the backup alert.
 - **CON-4** On mobile, the contact methods collapse into a single row of icon buttons so the form fits one screen.
 - **CON-5** On desktop, the contact panel also shows social links ("Follow along").
 
@@ -79,7 +83,7 @@ Its visitors are fans arriving from Instagram, TikTok or Linktree (mostly on pho
   - **Brand:** logo, the blurb "Live band from Atlanta, GA. Resident band at BarSouth Buckhead." and a "Book the band" button (scrolls to Contact).
   - **Next show:** the soonest upcoming show in a bracketed card, or "No dates announced yet" with an Instagram link.
   - **Explore:** links to the four sections.
-  - **Contact + Follow:** email, phone and the social icons.
+  - **Contact + Follow:** email and the social icons (no phone number).
 
   Below the columns, a bottom bar with the centered copyright `© {year} MARS PROJECT · ATLANTA, GA · 33.7490°N 84.3880°W` in Roboto Mono and "Back to top" at the right.
 - **FOOT-2** Phones: logo and "Book the band" on one row, the blurb, then three collapsible rows (Next show, which previews e.g. "Jan 08 · Roswell" while closed; Explore; Contact). Then the social icons with "Top ↑", and the centered copyright without coordinates. An open row's title and its "+" turn vermilion, the "+" rotates into "×", and its content is indented.
