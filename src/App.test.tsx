@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
 
 test('renders the Mars Project home content', () => {
@@ -21,4 +21,27 @@ test('renders the full footer', () => {
   expect(footer.getByRole('heading', { name: /next show/i })).toBeInTheDocument();
   expect(footer.getByRole('link', { name: /marsprojectatl@gmail.com/i })).toBeInTheDocument();
   expect(footer.getByRole('button', { name: /back to top/i })).toBeInTheDocument();
+});
+
+test('the phone menu carries its own logo, and the navbar logo hides while the menu is open', () => {
+  const { container } = render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: /open menu/i }));
+
+  const menu = within(screen.getByRole('dialog', { name: /menu/i }));
+  expect(menu.getByRole('button', { name: /back to top/i })).toBeInTheDocument();
+  expect(container.querySelector('.navbar-logo')).toHaveClass('is-hidden');
+});
+
+test("tapping the menu's logo closes the menu", () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: /open menu/i }));
+  const menu = within(screen.getByRole('dialog', { name: /menu/i }));
+  fireEvent.click(menu.getByRole('button', { name: /back to top/i }));
+  expect(screen.queryByRole('dialog', { name: /menu/i })).toBeNull();
+});
+
+test('the booking form asks for a name, organization or venue in its first field', () => {
+  render(<App />);
+  const first = screen.getByRole('textbox', { name: /your name, organization or venue/i });
+  expect(first).toHaveAttribute('placeholder', 'Your Name/Org/Venue');
 });

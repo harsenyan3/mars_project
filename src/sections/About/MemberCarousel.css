@@ -31,6 +31,11 @@
   display: none;
 }
 
+/* The loop copies exist only for the phone carousel; the desktop grid shows each member once */
+.member-grid-item--copy {
+  display: none;
+}
+
 /* Mobile: centered carousel — the middle tile is selected, neighbors peek in */
 @media (max-width: 768px) {
   .member-grid {
@@ -46,7 +51,7 @@
     scroll-snap-type: x mandatory;
     gap: 0;
     margin: 0 calc(-1 * var(--gutter));
-    /* 28vw each side = (100vw - 44vw tile) / 2, so the first and last tiles can center */
+    /* 28vw each side = (100vw - 44vw tile) / 2, so even the outermost copies can center */
     padding: 0.75rem 28vw;
     scrollbar-width: none;
   }
@@ -58,11 +63,19 @@
     scroll-snap-align: center;
     cursor: pointer;
   }
-  /* AnimatedSection parks off-screen tiles 45px above/below (inline style) to
-     slide them in. In a sideways carousel that reads as cards jumping up and
-     down, so keep only its fade here. !important is needed to beat the inline style. */
+  .member-grid-item--copy {
+    display: flex;
+  }
+  /* AnimatedSection parks off-screen tiles 45px away and faded out (inline style). In a sideways
+     loop that reads as cards jumping, and the jump back to the middle copy would flash a faded
+     tile, so tiles here just stay put and visible. !important beats the inline style. */
   .member-grid-anim {
     transform: none !important;
+    opacity: 1 !important;
+  }
+  /* The instant the strip jumps to the middle copy: no transitions, so nothing visibly re-grows */
+  .member-grid[data-looping] * {
+    transition: none !important;
   }
 
   .member-grid-item .member-tile {

@@ -46,3 +46,24 @@
   margin-top: auto;
   padding-top: var(--sp-6);
 }
+
+/* The panel's own logo, in its top bar: vertically centred with the navbar's close icon
+   (the panel starts --sp-2 below the navbar's top edge), inside the left padding */
+.mobile-menu-logo {
+  position: absolute;
+  top: calc(-1 * var(--sp-2));
+  left: var(--sp-6);
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  animation: fadeIn 0.4s ease 0.25s both;
+}
+
+.mobile-menu-logo-img {
+  height: 36px;
+  width: auto;
+}
