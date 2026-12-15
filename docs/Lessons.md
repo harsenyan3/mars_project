@@ -10,6 +10,10 @@ Each entry follows this format:
 
 ---
 
+### 2026-12-15 — PR previews ignored env vars that were set for Production only
+**What happened:** `/api/health` on the PR #9 preview kept answering 401 with the right secret. Every variable had been added with only **Production** ticked, so the preview build had none of them. Two more snags: redeploying from Vercel's Deployments list picked a build of `main` (no `api/` yet → 404), and a deployment keeps the values it was built with, so changing a variable did nothing until the branch was rebuilt. The health check's 401 looks the same whether the secret is wrong or missing.
+**Rule:** Tick **Production and Preview** for every variable. After changing one, rebuild the branch (push a commit, or redeploy the build whose commit matches the branch head) and test on the branch's stable `…-git-<branch>-…vercel.app` link, not a per-build URL.
+
 ### 2026-12-14 — The contact form died silently when Google revoked EmailJS's Gmail access
 **What happened:** Every message failed with a generic alert. EmailJS's real error only showed when called from the site's own origin: a request with the real service and user IDs but a *fake* template ID answered "template not found" (so the account and service were fine, and nothing was sent), and one labelled real send answered `412 Gmail_API: Invalid grant. Please reconnect your Gmail account`. Nobody knew until a band member tried the form.
 **Rule:** Anything that sends mail through a personal Gmail can lose its grant without warning. The contact backend now keeps a database copy, reports auto-reply failures in the band's copy of each message, and checks the Gmail login daily with an alert sent through a different provider (Resend). Diagnose third-party send failures by reading the provider's response body, not the UI's generic message.

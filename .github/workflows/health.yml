@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      SITE_URL: ${{ vars.SITE_URL || 'https://marsprojectwebsitev10.vercel.app' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://www.marsprojectmusic.com' }}
       HEALTH_CHECK_SECRET: ${{ secrets.HEALTH_CHECK_SECRET }}
     steps:
       - name: Check /api/health
